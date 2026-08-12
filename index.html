@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사무실 이전 조건 비교 검토</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{
+  --ink:#131A24; --ink2:#5A6472; --ink3:#8B949F;
+  --rule:#DFE3E8; --rule2:#EDEFF2;
+  --paper:#FFFFFF; --shell:#E9ECEF;
+  --cur:#7F8B99; --cur-1:#7F8B99; --cur-2:#AAB4BE; --cur-3:#D3D9DE;
+  --a-1:#1B4965; --a-2:#4E7D99; --a-3:#9CBCCE;
+  --b-1:#5F4B8B; --b-2:#8D7FB3; --b-3:#C4BCD9;
+  --new:#1B4965; --freeze:#EAF1F5;
+  --gain:#0F7A5F; --gain-soft:#D6EDE5;
+  --loss:#B23A2E; --loss-soft:#F6E0DC;
+  --neutral-soft:#E8EDF1;
+  --sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,'SF Mono',Menlo,'Cascadia Mono',monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--shell);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--new);outline-offset:2px}
+
+.app{display:grid;grid-template-columns:392px minmax(0,1fr);min-height:100vh}
+.panel{background:#F5F6F8;border-right:1px solid var(--rule);padding:20px 20px 60px;overflow-y:auto;max-height:100vh;position:sticky;top:0}
+.stage{padding:28px 28px 60px;min-width:0}
+.brand{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin-bottom:4px}
+.panel h1{font-size:17px;line-height:1.3;margin:0 0 18px;letter-spacing:-.02em}
+fieldset{border:0;border-top:1px solid var(--rule);margin:0 0 16px;padding:14px 0 0}
+legend{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);padding:0 8px 0 0}
+.row{display:grid;gap:3px;margin-bottom:9px}
+.row label{font-size:12.5px;color:var(--ink2)}
+input[type=text],input[type=number],input[type=password]{width:100%;padding:7px 9px;border:1px solid var(--rule);border-radius:5px;background:var(--paper);
+  font-variant-numeric:tabular-nums;font-size:13.5px;text-align:right}
+input[type=text].txt,input[type=password]{text-align:left;font-variant-numeric:normal}
+.hint{font-size:10.5px;color:var(--ink3);text-align:right;min-height:12px;font-variant-numeric:tabular-nums;display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.check{display:flex;gap:7px;align-items:flex-start;font-size:12.5px;color:var(--ink2);margin:2px 0 10px;line-height:1.4}
+.check input{margin:2px 0 0}
+.pagepick{display:grid;gap:6px;margin-bottom:6px}
+.pagepick label{display:grid;grid-template-columns:18px 1fr;gap:8px;align-items:start;padding:9px 10px;border:1px solid var(--rule);
+  border-radius:6px;background:var(--paper);font-size:12.5px;cursor:pointer;line-height:1.4}
+.pagepick label b{display:block;font-size:13px;color:var(--ink);margin-bottom:2px}
+.pagepick label span{color:var(--ink3);font-size:11px}
+.pagepick input{margin-top:2px}
+.pagepick label:has(input:checked){border-color:var(--new);background:#F4F8FA}
+.sub-lbl{font-size:11px;color:var(--ink3);margin:11px 0 7px;padding-bottom:4px;border-bottom:1px dashed var(--rule)}
+.calcout{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:9px 10px;margin:4px 0 2px;font-size:11.5px;color:var(--ink2)}
+.calcout .cr{display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums;padding:1px 0}
+.calcout .cv{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:6px;padding-top:6px;border-top:1px solid var(--rule2)}
+.calcout .cv b{font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+.gh,.g2,.gchk{display:grid;grid-template-columns:86px 1fr 1fr;gap:8px;margin-bottom:7px}
+.gh{align-items:baseline}.g2{align-items:start}.gchk{align-items:center;margin-bottom:9px}
+.gh span{font-size:10.5px;font-weight:600;text-align:center}
+.gh .ha{color:var(--a-1)} .gh .hb{color:var(--b-1)}
+.g2 .gl,.gchk .gl{font-size:11.5px;color:var(--ink2);line-height:1.25}
+.g2 .gl{padding-top:8px}
+.gchk label{display:flex;gap:5px;align-items:center;justify-content:center;font-size:11px;color:var(--ink2)}
+.off .g2 .gc:last-child,.off .gchk label:last-child,.off .gh .hb,.off .g3 .gc:last-child{opacity:.32;pointer-events:none}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:7px}
+.g3 .gt{font-size:10.5px;font-weight:600;text-align:center;margin-bottom:2px}
+.note{font-size:11px;line-height:1.5;color:var(--ink3);margin:6px 0 0}
+.range{display:flex;align-items:center;gap:9px}
+.range input[type=range]{flex:1;accent-color:var(--new)}
+.range output{font-family:var(--mono);font-size:12px;min-width:52px;text-align:right}
+.mini{width:100%;margin-top:6px;padding:7px;border-radius:5px;border:1px solid var(--new);background:var(--paper);color:var(--new);font-size:12px;cursor:pointer}
+.mini:disabled{opacity:.5;cursor:default}
+.addr{display:grid;grid-template-columns:1fr auto;gap:6px}
+.gbtn{padding:7px 9px;border:1px solid var(--rule);border-radius:5px;background:var(--paper);font-size:11.5px;cursor:pointer;white-space:nowrap}
+.gbtn:disabled{opacity:.5;cursor:default}
+.geostat{font-size:11px;color:var(--ink3);margin-top:8px;line-height:1.55}
+.geostat .gr{display:grid;grid-template-columns:16px 1fr;gap:6px;padding:3px 0;border-bottom:1px solid var(--rule2)}
+.geostat .gr:last-child{border-bottom:0}
+.geostat .ok{color:var(--gain);font-weight:700}
+.geostat .ng{color:var(--loss);font-weight:700}
+.geostat .wt{color:var(--ink3);font-weight:700}
+.geostat a{color:var(--new)}
+.provider{font-size:11px;padding:6px 9px;border-radius:5px;background:var(--neutral-soft);color:var(--new);margin-top:8px;line-height:1.5}
+.pagewarn{display:none;margin-top:14px;padding:9px 11px;border-radius:6px;background:var(--loss-soft);color:var(--loss);font-size:11.5px;line-height:1.5}
+.pagewarn.on{display:block}
+.actions{display:flex;gap:8px;margin-top:14px}
+.actions button{flex:1;padding:9px;border-radius:6px;border:1px solid var(--new);cursor:pointer;font-size:13px}
+.btn-p{background:var(--new);color:#fff}
+.btn-s{background:var(--paper);color:var(--new)}
+
+/* ---------- sheet ---------- */
+.scaler{transform-origin:top left}
+.sheet{width:210mm;height:297mm;background:var(--paper);padding:12mm 13mm 10mm;overflow:hidden;
+  box-shadow:0 1px 3px rgba(19,26,36,.13),0 14px 40px rgba(19,26,36,.10);display:flex;flex-direction:column;margin-bottom:10mm}
+.sheet.hide{display:none}
+.doc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8mm;border-bottom:1.6px solid var(--ink);padding-bottom:3mm}
+.doc-eyebrow{font-family:var(--mono);font-size:7.4pt;letter-spacing:.16em;color:var(--ink3);text-transform:uppercase}
+.doc-title{font-size:17pt;font-weight:800;letter-spacing:-.035em;line-height:1.15;margin:1.2mm 0 1.6mm}
+.doc-meta{font-size:8pt;color:var(--ink2);line-height:1.5}
+.doc-meta b{color:var(--ink);font-weight:600}
+.pgno{font-family:var(--mono);font-size:7.4pt;color:var(--ink3);text-align:right;white-space:nowrap;line-height:1.6}
+.vwrap{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:1.2mm}
+.vwrap .pgno{margin-bottom:0}
+.verdict{flex:0 0 auto;text-align:right;padding:2.2mm 3.2mm;border-radius:1.6mm;min-width:58mm}
+.verdict.g{background:var(--gain-soft)} .verdict.n{background:var(--neutral-soft)} .verdict.l{background:var(--loss-soft)}
+.verdict .vk{font-family:var(--mono);font-size:7pt;letter-spacing:.13em;text-transform:uppercase;opacity:.75}
+.verdict .vv{font-size:14pt;font-weight:800;letter-spacing:-.03em;line-height:1.2;margin:.5mm 0}
+.verdict .vs{font-size:7.4pt;line-height:1.4}
+.verdict.g .vk,.verdict.g .vv,.verdict.g .vs{color:var(--gain)}
+.verdict.n .vk,.verdict.n .vv,.verdict.n .vs{color:var(--new)}
+.verdict.l .vk,.verdict.l .vv,.verdict.l .vs{color:var(--loss)}
+
+.mapwrap{position:relative;margin:4mm 0;border:1px solid var(--rule);border-radius:1.2mm;overflow:hidden;background:#EEF1F3}
+#map,#kmap{width:100%;height:112mm}
+#kmap{display:none}
+.mapfail{display:none;padding:10mm;text-align:center;font-size:8.5pt;color:var(--ink2);line-height:1.7}
+.mapfail.on{display:block}
+.pin{display:flex;align-items:center;justify-content:center;width:7mm;height:7mm;border-radius:50%;
+  color:#fff;font-size:8pt;font-weight:800;border:.6mm solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.maplegend{position:absolute;left:2.5mm;bottom:2.5mm;z-index:500;background:rgba(255,255,255,.94);
+  border:1px solid var(--rule);border-radius:1mm;padding:1.8mm 2.4mm;font-size:7.2pt;line-height:1.6}
+.maplegend i{display:inline-block;width:2.6mm;height:2.6mm;border-radius:50%;margin-right:1.4mm;vertical-align:-.3mm}
+
+.sec{margin-bottom:4mm}
+.sec-h{display:flex;align-items:baseline;gap:2.6mm;margin-bottom:2.2mm;padding-bottom:1.3mm;border-bottom:1px solid var(--ink)}
+.sec-h .n{font-family:var(--mono);font-size:8pt;font-weight:700;color:var(--new);letter-spacing:.08em}
+.sec-h h2{font-size:11.5pt;font-weight:800;margin:0;letter-spacing:-.03em}
+.sec-h .sub{font-size:7.4pt;color:var(--ink3);margin-left:auto;font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;height:auto}
+.legend{display:flex;gap:4.5mm;flex-wrap:wrap;font-size:7.2pt;color:var(--ink2);margin-top:1.4mm;font-variant-numeric:tabular-nums}
+.legend i{display:inline-block;width:2.5mm;height:2.5mm;border-radius:.5mm;margin-right:1.1mm;vertical-align:-.2mm}
+
+.band{margin:3.2mm 0}
+.band table{width:100%;border-collapse:collapse}
+.band th{font-size:7.2pt;color:var(--ink3);font-weight:600;text-align:right;padding:0 0 1.2mm;border-bottom:1px solid var(--rule)}
+.band th:first-child{text-align:left}
+.band td{font-size:8pt;text-align:right;padding:1.7mm 0;border-bottom:1px solid var(--rule2);font-variant-numeric:tabular-nums}
+.band td:first-child{text-align:left;font-variant-numeric:normal}
+.band td b{font-size:9.6pt;font-weight:800;letter-spacing:-.03em}
+.band tr.low td{background:#F4F7F9}
+.tag{display:inline-block;font-size:6.4pt;font-weight:700;padding:.3mm 1.2mm;border-radius:.8mm;margin-left:1.4mm;vertical-align:.4mm;background:var(--new);color:#fff}
+.dotC,.dotA,.dotB{display:inline-block;width:2.2mm;height:2.2mm;border-radius:50%;margin-right:1.4mm;vertical-align:-.1mm}
+.dotC{background:var(--cur)} .dotA{background:var(--a-1)} .dotB{background:var(--b-1)}
+
+.deposit{border:1px solid var(--rule);border-left:1.1mm solid var(--new);border-radius:1.2mm;margin-bottom:3.6mm;overflow:hidden}
+.dep-h{display:flex;align-items:baseline;gap:2.5mm;padding:1.6mm 3mm 1.2mm;border-bottom:1px solid var(--rule2);background:#F7F9FA}
+.dep-h b{font-size:8.2pt;font-weight:700;color:var(--new)}
+.dep-h span{font-size:7pt;color:var(--ink2)}
+.dep-g{display:grid}
+.dep-c{padding:2mm 3mm 2.2mm;border-right:1px solid var(--rule2)}
+.dep-c:last-child{border-right:0}
+.dep-c .dk{font-size:7.2pt;color:var(--ink2)}
+.dep-c b{display:block;font-size:10.5pt;font-weight:800;letter-spacing:-.035em;margin-top:.7mm;font-variant-numeric:tabular-nums}
+.dep-c .ds{display:block;font-size:6.8pt;color:var(--ink3);margin-top:.4mm;line-height:1.4;font-variant-numeric:tabular-nums}
+
+table.dt{width:100%;border-collapse:collapse;font-size:7.8pt;font-variant-numeric:tabular-nums}
+.dt th,.dt td{padding:1.15mm .8mm;border-bottom:1px solid var(--rule2);text-align:right;vertical-align:top}
+.dt th:first-child,.dt td:first-child{text-align:left;font-variant-numeric:normal;padding-left:0}
+.dt thead th{font-size:7pt;color:var(--ink3);font-weight:600;border-bottom:1px solid var(--rule)}
+.dt thead th.cc{color:var(--cur)} .dt thead th.ca{color:var(--a-1)} .dt thead th.cb{color:var(--b-1)}
+.dt thead th.dv{font-weight:400}
+.dt tr.grp td{background:#F7F8FA;font-size:6.9pt;font-weight:700;color:var(--ink2);letter-spacing:.04em;padding:.9mm .8mm;border-bottom:1px solid var(--rule)}
+.dt tr.key td{border-top:1.1px solid var(--ink);font-weight:700;padding-top:1.4mm}
+.dt tr.hl td{background:#F4F7F9;font-weight:700}
+.dt tr.net td{border-top:1.1px solid var(--ink);font-weight:800;font-size:8.2pt;padding-top:1.4mm;border-bottom:0}
+.dt td.g{color:var(--gain)} .dt td.l{color:var(--loss)}
+.dt .mut{color:var(--ink3);font-weight:400}
+.dt .u{font-size:6.6pt;color:var(--ink3);font-weight:400}
+.cols{display:grid;grid-template-columns:1.05fr 1fr;gap:6mm;margin-top:auto}
+.foot{border-top:1px solid var(--rule);margin-top:3.2mm;padding-top:2mm;font-size:6.6pt;color:var(--ink3);line-height:1.5}
+.foot b{color:var(--ink2);font-weight:600}
+.spacer{margin-top:auto}
+
+@media (max-width:1040px){
+  .app{grid-template-columns:1fr}
+  .panel{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--rule)}
+  .stage{padding:16px}
+}
+@media print{
+  @page{size:A4 portrait;margin:0}
+  body{background:#fff}
+  .panel{display:none}
+  .app{display:block}
+  .stage{padding:0;height:auto!important}
+  .scaler{transform:none!important}
+  .sheet{box-shadow:none;margin:0;break-after:page;page-break-after:always}
+  .sheet.last{break-after:auto;page-break-after:auto}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<form class="panel" id="panel" autocomplete="off">
+  <div class="brand">Relocation Feasibility</div>
+  <h1>사무실 이전 조건<br>비교 검토</h1>
+
+  <fieldset>
+    <legend>보고서 구성</legend>
+    <div class="pagepick">
+      <label><input type="checkbox" id="pg1" checked><span><b>입지 개요</b><span>지도 · 주소 · 면적 · 입주시기 · 주차</span></span></label>
+      <label><input type="checkbox" id="pg2" checked><span><b>임대 조건 · 비용 비교</b><span>평당 단가 · NOC · 총 소요 (확장 이전에 적합)</span></span></label>
+      <label><input type="checkbox" id="pg3"><span><b>손익 분석</b><span>월 고정비 그래프 · 누적 손익 · 투자 회수 (임대료 절감 목적 이전에 적합)</span></span></label>
+    </div>
+    <p class="note">선택한 페이지만 화면과 인쇄에 나옵니다.</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>문서 정보</legend>
+    <div class="row"><label for="f_now">현 사업장명</label><input class="txt" type="text" id="f_now" value="본사 사무실"></div>
+    <div class="two">
+      <div class="row"><label for="f_a">후보 A</label><input class="txt" type="text" id="f_a" value="A빌딩"></div>
+      <div class="row"><label for="f_b">후보 B</label><input class="txt" type="text" id="f_b" value="B타워"></div>
+    </div>
+    <div class="two">
+      <div class="row"><label for="f_by">작성</label><input class="txt" type="text" id="f_by" value="총무팀"></div>
+      <div class="row"><label for="f_dt">작성일</label><input class="txt" type="text" id="f_dt"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="use_b" checked> 후보 B를 함께 비교</label>
+  </fieldset>
+
+  <fieldset>
+    <legend>지도 · 위치</legend>
+    <div class="row"><label for="k_key">카카오 JavaScript 앱키 <span style="color:var(--ink3)">(선택)</span></label>
+      <input type="password" id="k_key" placeholder="앱키를 넣으면 카카오맵으로 전환"></div>
+    <button type="button" class="mini" id="btn_kakao">카카오맵 적용</button>
+    <div class="provider" id="provider">현재 지도: OpenStreetMap (국내 주소 검색 정확도 낮음)</div>
+
+    <div class="row" style="margin-top:10px"><label for="m_addr_c">현재 사무실 주소</label>
+      <div class="addr"><input class="txt" type="text" id="m_addr_c" value="서울 강남구 테헤란로 152">
+        <button type="button" class="gbtn" data-geo="c">찾기</button></div></div>
+    <div class="row"><label for="m_addr_a">후보 A 주소</label>
+      <div class="addr"><input class="txt" type="text" id="m_addr_a" value="서울 영등포구 여의대로 108">
+        <button type="button" class="gbtn" data-geo="a">찾기</button></div></div>
+    <div class="row"><label for="m_addr_b">후보 B 주소</label>
+      <div class="addr"><input class="txt" type="text" id="m_addr_b" value="서울 중구 을지로 100">
+        <button type="button" class="gbtn" data-geo="b">찾기</button></div></div>
+    <button type="button" class="mini" id="btn_geo">주소 전체 좌표 찾기</button>
+    <div class="geostat" id="geostat"></div>
+
+    <div class="sub-lbl">좌표 직접 입력 (위도 / 경도)</div>
+    <p class="note" style="margin:-2px 0 8px">카카오맵에서 위치 우클릭 → <b>「이 위치의 좌표」</b>로 확인해 붙여넣으면 가장 정확합니다.</p>
+    <div class="two"><div class="row"><label>현재 위도</label><input type="number" id="lat_c" step="0.000001" value="37.500600"></div>
+      <div class="row"><label>현재 경도</label><input type="number" id="lng_c" step="0.000001" value="127.036600"></div></div>
+    <div class="two"><div class="row"><label>A 위도</label><input type="number" id="lat_a" step="0.000001" value="37.525600"></div>
+      <div class="row"><label>A 경도</label><input type="number" id="lng_a" step="0.000001" value="126.927000"></div></div>
+    <div class="two"><div class="row"><label>B 위도</label><input type="number" id="lat_b" step="0.000001" value="37.566200"></div>
+      <div class="row"><label>B 경도</label><input type="number" id="lng_b" step="0.000001" value="126.991000"></div></div>
+    <div class="row"><label for="m_zoom">지도 여백</label>
+      <div class="range"><input type="range" id="m_zoom" min="-2" max="2" step="1" value="0"><output id="m_zoom_o">보통</output></div></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>입지 개요</legend>
+    <div class="g3"><div class="gt" style="color:var(--cur)">현재</div><div class="gt" style="color:var(--a-1)" id="g3a">후보 A</div><div class="gt" style="color:var(--b-1)" id="g3b">후보 B</div></div>
+    <div class="sub-lbl" style="margin-top:0">입주 가능 시기</div>
+    <div class="g3">
+      <div class="gc"><input class="txt" type="text" id="mv_c" value="-"></div>
+      <div class="gc"><input class="txt" type="text" id="mv_a" value="2026. 10."></div>
+      <div class="gc"><input class="txt" type="text" id="mv_b" value="2026. 12."></div></div>
+    <div class="sub-lbl">주차 · 기본(무료) 대수</div>
+    <div class="g3">
+      <div class="gc"><input type="number" id="pk_c" min="0" step="1" value="6"></div>
+      <div class="gc"><input type="number" id="pk_a" min="0" step="1" value="8"></div>
+      <div class="gc"><input type="number" id="pk_b" min="0" step="1" value="7"></div></div>
+    <div class="sub-lbl">주차 · 유료 대수 / 대당 월 요금</div>
+    <div class="g3">
+      <div class="gc"><input type="number" id="pp_c" min="0" step="1" value="4"></div>
+      <div class="gc"><input type="number" id="pp_a" min="0" step="1" value="6"></div>
+      <div class="gc"><input type="number" id="pp_b" min="0" step="1" value="5"></div></div>
+    <div class="g3">
+      <div class="gc"><input type="text" inputmode="numeric" id="pf_c" data-money value="150000"></div>
+      <div class="gc"><input type="text" inputmode="numeric" id="pf_a" data-money value="180000"></div>
+      <div class="gc"><input type="text" inputmode="numeric" id="pf_b" data-money value="160000"></div></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>현재 사무실</legend>
+    <div class="two">
+      <div class="row"><label for="a_area">임대면적 (평)</label><input type="number" id="a_area" min="0" step="0.1" value="120"></div>
+      <div class="row"><label for="a_narea">전용면적 (평)</label><input type="number" id="a_narea" min="0" step="0.1" value="66"></div>
+    </div>
+    <div class="row"><label for="a_dep">보증금 (계약)</label><input type="text" inputmode="numeric" id="a_dep" data-money value="100000000"><span class="hint"></span></div>
+    <div class="sub-lbl">보증금에서 공제되는 항목</div>
+    <div class="row"><label for="d_rest">원상복구비</label><input type="text" inputmode="numeric" id="d_rest" data-money value="15000000"><span class="hint"></span></div>
+    <div class="row"><label for="d_arrear">미납 임차료·관리비</label><input type="text" inputmode="numeric" id="d_arrear" data-money value="0"><span class="hint"></span></div>
+    <div class="row"><label for="d_fee">중개수수료 (현 임대건물)</label><input type="text" inputmode="numeric" id="d_fee" data-money value="0"><span class="hint"></span></div>
+    <div class="row"><label for="d_etc">기타 공제</label><input type="text" inputmode="numeric" id="d_etc" data-money value="0"><span class="hint"></span></div>
+    <div class="calcout" id="ret_out"></div>
+    <div class="sub-lbl">월 비용</div>
+    <div class="row"><label for="a_rent">월 임대료</label><input type="text" inputmode="numeric" id="a_rent" data-money value="8500000"><span class="hint"></span></div>
+    <div class="row"><label for="a_mgmt">월 관리비</label><input type="text" inputmode="numeric" id="a_mgmt" data-money value="3200000"><span class="hint"></span></div>
+    <div class="row"><label for="a_util">월 수도·전기 (냉난방)</label><input type="text" inputmode="numeric" id="a_util" data-money value="1500000"><span class="hint"></span></div>
+    <label class="check"><input type="checkbox" id="a_util_inc"> 수도·전기가 관리비에 포함됨</label>
+  </fieldset>
+
+  <fieldset id="fs_cand">
+    <legend>이전 후보지 임대 조건</legend>
+    <div class="gh"><span></span><span class="ha" id="gh_a">후보 A</span><span class="hb" id="gh_b">후보 B</span></div>
+    <div class="g2"><span class="gl">임대면적 (평)</span>
+      <div class="gc"><input type="number" id="b_area" min="0" step="0.1" value="160"></div>
+      <div class="gc"><input type="number" id="c_area" min="0" step="0.1" value="150"></div></div>
+    <div class="g2"><span class="gl">전용면적 (평)</span>
+      <div class="gc"><input type="number" id="b_narea" min="0" step="0.1" value="92"></div>
+      <div class="gc"><input type="number" id="c_narea" min="0" step="0.1" value="81"></div></div>
+    <div class="g2"><span class="gl">보증금</span>
+      <div class="gc"><input type="text" inputmode="numeric" id="b_dep" data-money value="150000000"><span class="hint"></span></div>
+      <div class="gc"><input type="text" inputmode="numeric" id="c_dep" data-money value="120000000"><span class="hint"></span></div></div>
+    <div class="g2"><span class="gl">월 임대료</span>
+      <div class="gc"><input type="text" inputmode="numeric" id="b_rent" data-money value="10400000"><span class="hint"></span></div>
+      <div class="gc"><input type="text" inputmode="numeric" id="c_rent" data-money value="10500000"><span class="hint"></span></div></div>
+    <div class="g2"><span class="gl">월 관리비</span>
+      <div class="gc"><input type="text" inputmode="numeric" id="b_mgmt" data-money value="3600000"><span class="hint"></span></div>
+      <div class="gc"><input type="text" inputmode="numeric" id="c_mgmt" data-money value="3000000"><span class="hint"></span></div></div>
+    <div class="g2"><span class="gl">월 수도·전기</span>
+      <div class="gc"><input type="text" inputmode="numeric" id="b_util" data-money value="1900000"><span class="hint"></span></div>
+      <div class="gc"><input type="text" inputmode="numeric" id="c_util" data-money value="1800000"><span class="hint"></span></div></div>
+    <div class="gchk"><span class="gl">관리비 포함</span>
+      <label><input type="checkbox" id="b_util_inc"> 포함</label>
+      <label><input type="checkbox" id="c_util_inc"> 포함</label></div>
+    <div class="g2"><span class="gl">렌트프리 (개월/년)</span>
+      <div class="gc"><input type="number" id="b_rf" min="0" max="12" step="0.5" value="2"></div>
+      <div class="gc"><input type="number" id="c_rf" min="0" max="12" step="0.5" value="1.5"></div></div>
+    <div class="g2"><span class="gl">무상 공사기간<br><span style="font-size:10px">임대료 면제 (개월)</span></span>
+      <div class="gc"><input type="number" id="b_fo" min="0" max="12" step="0.5" value="2"></div>
+      <div class="gc"><input type="number" id="c_fo" min="0" max="12" step="0.5" value="3"></div></div>
+    <div class="g2"><span class="gl">관리비 면제<br><span style="font-size:10px">제공 기간 (개월)</span></span>
+      <div class="gc"><input type="number" id="b_mf" min="0" max="12" step="0.5" value="2"></div>
+      <div class="gc"><input type="number" id="c_mf" min="0" max="12" step="0.5" value="3"></div></div>
+    <div class="g2"><span class="gl">TI 인테리어 지원금</span>
+      <div class="gc"><input type="text" inputmode="numeric" id="b_ti" data-money value="0"><span class="hint"></span></div>
+      <div class="gc"><input type="text" inputmode="numeric" id="c_ti" data-money value="30000000"><span class="hint"></span></div></div>
+  </fieldset>
+
+  <fieldset id="fs_cost">
+    <legend>일회성 이전 비용</legend>
+    <div class="gh"><span></span><span class="ha">후보 A</span><span class="hb">후보 B</span></div>
+    <div class="g2"><span class="gl">이사비용</span>
+      <div class="gc"><input type="text" inputmode="numeric" id="xa_move" data-money value="12000000"><span class="hint"></span></div>
+      <div class="gc"><input type="text" inputmode="numeric" id="xb_move" data-money value="12000000"><span class="hint"></span></div></div>
+    <div class="g2"><span class="gl">전기공사</span>
+      <div class="gc"><input type="text" inputmode="numeric" id="xa_elec" data-money value="8000000"><span class="hint"></span></div>
+      <div class="gc"><input type="text" inputmode="numeric" id="xb_elec" data-money value="5000000"><span class="hint"></span></div></div>
+    <div class="g2"><span class="gl">네트워크·통신</span>
+      <div class="gc"><input type="text" inputmode="numeric" id="xa_net" data-money value="6500000"><span class="hint"></span></div>
+      <div class="gc"><input type="text" inputmode="numeric" id="xb_net" data-money value="6500000"><span class="hint"></span></div></div>
+    <div class="g2"><span class="gl">인테리어·가구</span>
+      <div class="gc"><input type="text" inputmode="numeric" id="xa_int" data-money value="48000000"><span class="hint"></span></div>
+      <div class="gc"><input type="text" inputmode="numeric" id="xb_int" data-money value="42000000"><span class="hint"></span></div></div>
+    <div class="g2"><span class="gl">중개수수료</span>
+      <div class="gc"><input type="text" inputmode="numeric" id="xa_fee" data-money value="4500000"><span class="hint"></span></div>
+      <div class="gc"><input type="text" inputmode="numeric" id="xb_fee" data-money value="3600000"><span class="hint"></span></div></div>
+    <div class="g2"><span class="gl">기타</span>
+      <div class="gc"><input type="text" inputmode="numeric" id="xa_etc" data-money value="3000000"><span class="hint"></span></div>
+      <div class="gc"><input type="text" inputmode="numeric" id="xb_etc" data-money value="3000000"><span class="hint"></span></div></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>분석 조건</legend>
+    <div class="row"><label for="o_term">계약 기간 (분석 기간)</label>
+      <div class="range"><input type="range" id="o_term" min="12" max="60" step="6" value="36"><output id="o_term_o">36개월</output></div>
+    </div>
+    <div class="row"><label for="o_rate">자금 조달 금리 (%) · 참고용</label><input type="number" id="o_rate" min="0" max="20" step="0.1" value="3.5"></div>
+    <p class="note"><b>보증금은 비용에 포함되지 않습니다.</b> 퇴거 시 반환되는 자산이므로 「보증금 정산」에서 필요 자금만 별도로 봅니다.</p>
+  </fieldset>
+
+  <div class="pagewarn" id="pagewarn"></div>
+  <div class="actions">
+    <button type="button" class="btn-p" id="btn_print">인쇄 / PDF 저장</button>
+    <button type="button" class="btn-s" id="btn_reset">기본값으로</button>
+  </div>
+</form>
+
+<div class="stage" id="stage">
+ <div class="scaler" id="scaler">
+
+  <!-- ===== 입지 개요 ===== -->
+  <div class="sheet" id="sheet1">
+    <header class="doc-head">
+      <div>
+        <div class="doc-eyebrow">Office Relocation · Site Overview</div>
+        <div class="doc-title">사무실 이전 후보지 검토</div>
+        <div class="doc-meta o_line">—</div>
+      </div>
+      <div class="pgno"><span class="pn">—</span><br>입지 개요</div>
+    </header>
+    <div class="mapwrap">
+      <div id="map"></div><div id="kmap"></div>
+      <div class="mapfail" id="mapfail"></div>
+      <div class="maplegend" id="maplegend"></div>
+    </div>
+    <section class="sec">
+      <div class="sec-h"><span class="n">01</span><h2>후보지 개요</h2><span class="sub">면적 단위: 평</span></div>
+      <table class="dt" id="tbl_site"></table>
+    </section>
+    <div class="spacer"></div>
+    <footer class="foot" id="foot1"></footer>
+  </div>
+
+  <!-- ===== 임대 조건 · 비용 ===== -->
+  <div class="sheet" id="sheet2">
+    <header class="doc-head">
+      <div>
+        <div class="doc-eyebrow">Office Relocation · Cost Comparison</div>
+        <div class="doc-title">임대 조건 및 비용 비교</div>
+        <div class="doc-meta o_line">—</div>
+      </div>
+      <div class="vwrap">
+        <div class="pgno"><span class="pn">—</span></div>
+        <div class="verdict n" id="verdict2">
+          <div class="vk" id="v2k">—</div><div class="vv" id="v2v">—</div><div class="vs" id="v2s">—</div>
+        </div>
+      </div>
+    </header>
+    <div class="band"><table id="tbl_band"></table></div>
+    <div class="deposit">
+      <div class="dep-h"><b>보증금 정산</b><span>비용 미포함 · 자금 계획 항목 (퇴거 시 반환되는 자산)</span></div>
+      <div class="dep-g" id="dep_g"></div>
+    </div>
+    <section class="sec">
+      <div class="sec-h"><span class="n">02</span><h2>임대 조건 비교</h2><span class="sub" id="s2sub">—</span></div>
+      <table class="dt" id="tbl_lease"></table>
+    </section>
+    <div class="cols">
+      <section><div class="sec-h"><span class="n">03</span><h2>일회성 이전 비용</h2></div><table class="dt" id="tbl_cost"></table></section>
+      <section><div class="sec-h"><span class="n">04</span><h2>계약 기간 총 소요</h2></div><table class="dt" id="tbl_total"></table></section>
+    </div>
+    <footer class="foot" id="foot2"></footer>
+  </div>
+
+  <!-- ===== 손익 분석 ===== -->
+  <div class="sheet" id="sheet3">
+    <header class="doc-head">
+      <div>
+        <div class="doc-eyebrow">Office Relocation · Payback Analysis</div>
+        <div class="doc-title">이전 손익 및 투자 회수 분석</div>
+        <div class="doc-meta o_line">—</div>
+      </div>
+      <div class="vwrap">
+        <div class="pgno"><span class="pn">—</span></div>
+        <div class="verdict g" id="verdict3">
+          <div class="vk" id="v3k">—</div><div class="vv" id="v3v">—</div><div class="vs" id="v3s">—</div>
+        </div>
+      </div>
+    </header>
+    <div class="band"><table id="tbl_band3"></table></div>
+    <section class="sec">
+      <div class="sec-h"><span class="n">01</span><h2>월 고정비 구조 비교</h2><span class="sub">단위: 원 / 월 · 명목 기준</span></div>
+      <svg id="chart_bar" viewBox="0 0 182 27" preserveAspectRatio="xMidYMid meet" role="img"><title>월 고정비 비교</title></svg>
+      <div class="legend">
+        <span><i style="background:linear-gradient(90deg,var(--cur-1) 0 33%,var(--a-1) 33% 66%,var(--b-1) 66%)"></i>임대료</span>
+        <span><i style="background:linear-gradient(90deg,var(--cur-2) 0 33%,var(--a-2) 33% 66%,var(--b-2) 66%)"></i>관리비</span>
+        <span><i style="background:linear-gradient(90deg,var(--cur-3) 0 33%,var(--a-3) 33% 66%,var(--b-3) 66%)"></i>수도·전기</span>
+      </div>
+    </section>
+    <section class="sec">
+      <div class="sec-h"><span class="n">02</span><h2>누적 손익 추이</h2><span class="sub">실제 현금 발생 시점 기준 · 보증금 제외</span></div>
+      <svg id="chart_line" viewBox="0 0 182 50" preserveAspectRatio="xMidYMid meet" role="img"><title>누적 손익 추이</title></svg>
+      <div class="legend" id="line_legend"></div>
+    </section>
+    <div class="spacer"></div>
+    <footer class="foot" id="foot3"></footer>
+  </div>
+
+ </div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const num=id=>{const v=$(id).value.replace(/[^0-9.-]/g,'');const n=parseFloat(v);return isNaN(n)?0:n;};
+const comma=n=>Math.round(n).toLocaleString('ko-KR');
+const sign=n=>(n>0?'+':n<0?'−':'')+comma(Math.abs(n));
+const signWon=n=>(n>0?'+':n<0?'−':'')+comma(Math.abs(n))+'원';
+const rnd1=v=>Math.round(v*10)/10;
+const clamp01=v=>Math.min(1,Math.max(0,v));
+
+function shortKR(n){
+  const s=n<0?'-':''; let a=Math.abs(Math.round(n));
+  if(a===0) return '0원';
+  if(a>=1e8){let eok=Math.floor(a/1e8),man=Math.round((a%1e8)/1e4);if(man>=10000){eok++;man=0;}
+    return s+eok+'억'+(man?' '+man.toLocaleString('ko-KR')+'만':'')+'원';}
+  if(a>=1e4){const man=Math.floor(a/1e4),rest=a%1e4;
+    return s+man.toLocaleString('ko-KR')+'만'+(rest?' '+rest.toLocaleString('ko-KR'):'')+'원';}
+  return s+a.toLocaleString('ko-KR')+'원';
+}
+function axisKR(n){
+  const s=n<0?'-':'';const a=Math.abs(n);
+  if(a===0)return '0';
+  if(a>=1e8)return s+(a/1e8).toFixed(a>=1e9?0:1)+'억';
+  if(a>=1e4)return s+Math.round(a/1e4).toLocaleString('ko-KR')+'만';
+  return s+Math.round(a).toLocaleString('ko-KR');
+}
+
+/* ---------- 입력 ---------- */
+$$('input[data-money]').forEach(el=>{
+  const hint=el.parentElement.querySelector('.hint');
+  const paint=()=>{if(hint)hint.textContent=shortKR(num('#'+el.id));};
+  el.addEventListener('focus',()=>{el.value=el.value.replace(/[^0-9]/g,'');});
+  el.addEventListener('blur',()=>{el.value=comma(num('#'+el.id));paint();});
+  el.addEventListener('input',()=>{paint();render();});
+  el.value=comma(num('#'+el.id));paint();
+});
+function syncUI(){
+  [['a_util','a_util_inc'],['b_util','b_util_inc'],['c_util','c_util_inc']].forEach(([f,c])=>{$('#'+f).disabled=$('#'+c).checked;});
+  const on=$('#use_b').checked;
+  ['fs_cand','fs_cost'].forEach(i=>$('#'+i).classList.toggle('off',!on));
+  $('#gh_a').textContent=$('#g3a').textContent=$('#f_a').value||'후보 A';
+  $('#gh_b').textContent=$('#g3b').textContent=$('#f_b').value||'후보 B';
+  $('#m_zoom_o').textContent=['아주 좁게','좁게','보통','넓게','아주 넓게'][num('#m_zoom')+2];
+}
+function syncPages(){
+  const on=[['pg1','sheet1'],['pg2','sheet2'],['pg3','sheet3']].map(([c,s])=>{
+    const v=$('#'+c).checked; $('#'+s).classList.toggle('hide',!v); return v?s:null;}).filter(Boolean);
+  if(!on.length){ $('#pg2').checked=true; $('#sheet2').classList.remove('hide'); on.push('sheet2'); }
+  $$('.sheet').forEach(s=>s.classList.remove('last'));
+  on.forEach((s,i)=>{ const el=$('#'+s).querySelector('.pn'); if(el) el.textContent=`${i+1} / ${on.length}`; });
+  $('#'+on[on.length-1]).classList.add('last');
+  if(on.includes('sheet1')) setTimeout(refreshMapSize,60);
+}
+$('#o_term').addEventListener('input',()=>{$('#o_term_o').textContent=$('#o_term').value+'개월';render();});
+['#a_area','#a_narea','#b_area','#b_narea','#c_area','#c_narea','#b_rf','#c_rf','#b_fo','#c_fo','#b_mf','#c_mf',
+ '#o_rate','#use_b','#f_now','#f_a','#f_b','#f_by','#f_dt','#a_util_inc','#b_util_inc','#c_util_inc',
+ '#mv_c','#mv_a','#mv_b','#pk_c','#pk_a','#pk_b','#pp_c','#pp_a','#pp_b','#m_addr_c','#m_addr_a','#m_addr_b']
+ .forEach(s=>$(s).addEventListener('input',()=>{syncUI();render();}));
+['#lat_c','#lng_c','#lat_a','#lng_a','#lat_b','#lng_b','#m_zoom']
+ .forEach(s=>$(s).addEventListener('input',()=>{syncUI();render();drawMap();}));
+['#pg1','#pg2','#pg3'].forEach(s=>$(s).addEventListener('change',()=>{syncPages();fit();}));
+$('#btn_print').addEventListener('click',()=>window.print());
+$('#btn_reset').addEventListener('click',()=>location.reload());
+const today=new Date();
+$('#f_dt').value=`${today.getFullYear()}. ${String(today.getMonth()+1).padStart(2,'0')}. ${String(today.getDate()).padStart(2,'0')}.`;
+
+/* ---------- 지도 ---------- */
+let leafMap=null, leafLayer=null, kakaoMap=null, kakaoObjs=[], kakaoReady=false;
+function sites(){
+  const L=[{key:'C',name:$('#f_now').value||'현재',addr:$('#m_addr_c').value,lat:num('#lat_c'),lng:num('#lng_c'),color:'#7F8B99',mark:'현'},
+           {key:'A',name:$('#f_a').value||'후보 A',addr:$('#m_addr_a').value,lat:num('#lat_a'),lng:num('#lng_a'),color:'#1B4965',mark:'A'}];
+  if($('#use_b').checked) L.push({key:'B',name:$('#f_b').value||'후보 B',addr:$('#m_addr_b').value,lat:num('#lat_b'),lng:num('#lng_b'),color:'#5F4B8B',mark:'B'});
+  return L;
+}
+function refreshMapSize(){
+  if(kakaoReady&&kakaoMap) kakaoMap.relayout();
+  else if(leafMap) leafMap.invalidateSize();
+  drawMap();
+}
+$('#btn_kakao').addEventListener('click',()=>{
+  const key=$('#k_key').value.trim();
+  if(!key){ $('#provider').textContent='앱키를 입력하세요.'; return; }
+  $('#provider').textContent='카카오맵 SDK를 불러오는 중…';
+  const s=document.createElement('script');
+  s.src=`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(key)}&autoload=false&libraries=services`;
+  s.onerror=()=>{ $('#provider').innerHTML='카카오맵 로드 실패 — 앱키와 <b>사이트 도메인 등록</b>을 확인하세요. (file:// 로 열면 동작하지 않습니다)'; };
+  s.onload=()=>{
+    kakao.maps.load(()=>{
+      kakaoReady=true;
+      $('#map').style.display='none'; $('#kmap').style.display='block';
+      kakaoMap=new kakao.maps.Map($('#kmap'),{center:new kakao.maps.LatLng(37.5665,126.978),level:7,draggable:false,scrollwheel:false,disableDoubleClickZoom:true});
+      $('#provider').textContent='현재 지도: 카카오맵 (국내 주소 검색 정확)';
+      drawMap();
+    });
+  };
+  document.head.appendChild(s);
+});
+function drawMap(){
+  const S=sites(), P=S.filter(s=>s.lat&&s.lng);
+  $('#maplegend').innerHTML=S.map(s=>`<div><i style="background:${s.color}"></i>${s.mark} · ${s.name}</div>`).join('');
+  if(kakaoReady&&kakaoMap){
+    kakaoObjs.forEach(o=>o.setMap(null)); kakaoObjs=[];
+    if(!P.length) return;
+    const b=new kakao.maps.LatLngBounds();
+    P.forEach(s=>{
+      const pos=new kakao.maps.LatLng(s.lat,s.lng);
+      const ov=new kakao.maps.CustomOverlay({position:pos,yAnchor:.5,xAnchor:.5,
+        content:`<div class="pin" style="background:${s.color}">${s.mark}</div>`});
+      ov.setMap(kakaoMap); kakaoObjs.push(ov); b.extend(pos);
+    });
+    kakaoMap.relayout(); kakaoMap.setBounds(b,30,30,30,30);
+    const lv=kakaoMap.getLevel()+num('#m_zoom');
+    kakaoMap.setLevel(Math.max(1,Math.min(14,lv)));
+    return;
+  }
+  if(typeof L==='undefined'){
+    $('#map').style.display='none'; $('#mapfail').classList.add('on');
+    $('#mapfail').innerHTML='지도를 불러오지 못했습니다 (인터넷 연결 필요).<br><br>'+
+      S.map(s=>`<b>${s.mark} · ${s.name}</b> — ${s.addr||'주소 미입력'}`).join('<br>');
+    return;
+  }
+  if(!leafMap){
+    leafMap=L.map('map',{zoomControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,touchZoom:false});
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(leafMap);
+  }
+  if(leafLayer) leafMap.removeLayer(leafLayer);
+  leafLayer=L.layerGroup().addTo(leafMap);
+  if(!P.length){ leafMap.setView([37.5665,126.978],11); return; }
+  P.forEach(s=>L.marker([s.lat,s.lng],{icon:L.divIcon({className:'',html:`<div class="pin" style="background:${s.color}">${s.mark}</div>`,iconSize:[26,26],iconAnchor:[13,13]})}).addTo(leafLayer));
+  leafMap.invalidateSize();
+  if(P.length===1) leafMap.setView([P[0].lat,P[0].lng],15+num('#m_zoom'));
+  else{ leafMap.fitBounds(L.latLngBounds(P.map(s=>[s.lat,s.lng])),{padding:[40,40]}); leafMap.setZoom(leafMap.getZoom()+num('#m_zoom')); }
+}
+
+/* ---------- 지오코딩 ---------- */
+const GEO=[{t:'c',lbl:'현재'},{t:'a',lbl:'후보 A'},{t:'b',lbl:'후보 B'}];
+const geoState={};
+function addrVariants(q){
+  const v=[],base=q.trim().replace(/\s+/g,' ');
+  if(!base)return v;
+  v.push(base);
+  const noSi=base.replace(/(특별자치시|특별자치도|특별시|광역시)/g,'').replace(/\s+/g,' ').trim();
+  if(noSi&&noSi!==base)v.push(noSi);
+  const m=noSi.match(/^(.*?\d+(?:-\d+)?)(?=\s|$)/);
+  if(m&&m[1]&&m[1]!==noSi)v.push(m[1]);
+  const road=noSi.match(/([가-힣A-Za-z]+(?:로|길|대로)\s*\d+(?:-\d+)?)/);
+  if(road)v.push('대한민국 '+road[1]);
+  v.push(base+', South Korea');
+  return [...new Set(v)];
+}
+const inKorea=(la,ln)=>la>32.5&&la<39.5&&ln>124&&ln<132.5;
+function viaKakao(q){
+  return new Promise(res=>{
+    const gc=new kakao.maps.services.Geocoder();
+    gc.addressSearch(q,(r,st)=>{
+      if(st===kakao.maps.services.Status.OK&&r[0]) return res({lat:+r[0].y,lng:+r[0].x,label:r[0].address_name,src:'카카오'});
+      gc.transCoord ? null : null;
+      const ps=new kakao.maps.services.Places();
+      ps.keywordSearch(q,(r2,st2)=>{
+        if(st2===kakao.maps.services.Status.OK&&r2[0]) return res({lat:+r2[0].y,lng:+r2[0].x,label:`${r2[0].place_name} (${r2[0].address_name})`,src:'카카오 장소'});
+        res(null);
+      });
+    });
+  });
+}
+async function viaNominatim(q){
+  const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=kr&accept-language=ko&q='+encodeURIComponent(q),{headers:{Accept:'application/json'}});
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  const j=await r.json();
+  return j.length?{lat:+j[0].lat,lng:+j[0].lon,label:j[0].display_name,src:'OSM'}:null;
+}
+async function viaPhoton(q){
+  const r=await fetch('https://photon.komoot.io/api/?limit=1&lang=en&q='+encodeURIComponent(q));
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  const j=await r.json(); const f=j&&j.features&&j.features[0];
+  if(!f) return null;
+  const c=f.geometry.coordinates,p=f.properties||{};
+  return {lat:c[1],lng:c[0],label:[p.name,p.district,p.city,p.state].filter(Boolean).join(', '),src:'Photon'};
+}
+async function geocodeOne(t){
+  const q=$('#m_addr_'+t).value.trim();
+  if(!q){geoState[t]={s:'ng',msg:'주소가 비어 있습니다.'};paintGeo();return;}
+  geoState[t]={s:'wt',msg:'조회 중…'};paintGeo();
+  const apply=hit=>{$('#lat_'+t).value=hit.lat.toFixed(6);$('#lng_'+t).value=hit.lng.toFixed(6);
+    geoState[t]={s:'ok',msg:`${hit.label||q} <span style="opacity:.6">(${hit.src})</span>`};paintGeo();render();drawMap();};
+  if(kakaoReady){
+    for(const v of [q,q.replace(/(특별시|광역시)/g,'').trim()]){
+      const hit=await viaKakao(v);
+      if(hit&&inKorea(hit.lat,hit.lng)){apply(hit);return;}
+    }
+    geoState[t]={s:'ng',msg:'카카오맵에서 찾지 못했습니다. 건물명이나 지번 주소로 시도해 보세요.'};paintGeo();return;
+  }
+  let netFail=false;
+  for(const v of addrVariants(q)){
+    for(const fn of [viaNominatim,viaPhoton]){
+      try{const hit=await fn(v); if(hit&&inKorea(hit.lat,hit.lng)){apply(hit);return;}}
+      catch(e){netFail=true;}
+      await new Promise(r=>setTimeout(r,1100));
+    }
+  }
+  geoState[t]=netFail
+    ? {s:'ng',msg:'조회가 차단되었습니다. 카카오 앱키를 적용하거나 좌표를 직접 입력하세요.'}
+    : {s:'ng',msg:'검색 결과가 없습니다. <b>카카오 앱키를 적용</b>하면 국내 주소 정확도가 크게 올라갑니다.'};
+  paintGeo();
+}
+function paintGeo(){
+  const on=$('#use_b').checked;
+  $('#geostat').innerHTML=GEO.filter(g=>g.t!=='b'||on).map(g=>{
+    const st=geoState[g.t];
+    const mark=st?(st.s==='ok'?'<span class="ok">✓</span>':st.s==='wt'?'<span class="wt">…</span>':'<span class="ng">!</span>'):'<span class="wt">·</span>';
+    const q=encodeURIComponent($('#m_addr_'+g.t).value.trim());
+    const body=st?st.msg:`미조회 — <a href="https://map.kakao.com/?q=${q}" target="_blank" rel="noopener">카카오맵에서 확인</a>`;
+    return `<div class="gr">${mark}<div><b>${g.lbl}</b> · ${body}</div></div>`;
+  }).join('');
+}
+$$('[data-geo]').forEach(btn=>btn.addEventListener('click',async()=>{btn.disabled=true;await geocodeOne(btn.dataset.geo);btn.disabled=false;}));
+$('#btn_geo').addEventListener('click',async()=>{
+  const b=$('#btn_geo');b.disabled=true;b.textContent='조회 중…';
+  for(const g of GEO){ if(g.t==='b'&&!$('#use_b').checked)continue; await geocodeOne(g.t); }
+  b.disabled=false;b.textContent='주소 전체 좌표 찾기';
+});
+
+/* ---------- 계산 ---------- */
+function candidate(pre,cost,name,key){
+  const inc=$('#'+pre+'_util_inc').checked;
+  const rows=[['이사비용',num('#'+cost+'_move')],['전기공사',num('#'+cost+'_elec')],['네트워크·통신공사',num('#'+cost+'_net')],
+              ['인테리어·사무가구',num('#'+cost+'_int')],['중개수수료',num('#'+cost+'_fee')],['기타',num('#'+cost+'_etc')]];
+  return {key,name,area:num('#'+pre+'_area'),narea:num('#'+pre+'_narea'),dep:num('#'+pre+'_dep'),
+    rent:num('#'+pre+'_rent'),mgmt:num('#'+pre+'_mgmt'),util:inc?0:num('#'+pre+'_util'),inc,
+    rf:num('#'+pre+'_rf'),fo:num('#'+pre+'_fo'),mf:num('#'+pre+'_mf'),ti:num('#'+pre+'_ti'),
+    rows,one:rows.reduce((s,r)=>s+r[1],0)};
+}
+function metrics(o,term){
+  // 월별 실부담 스케줄 — 인센티브를 실제 발생 시점으로 전개
+  o.sched=[]; let rentPaid=0,mgmtPaid=0;
+  for(let m=1;m<=term;m++){
+    const pos=((m-1)%12)+1;
+    const fRent=Math.min(clamp01(pos-o.rf),clamp01(m-o.fo));
+    const fMgmt=clamp01(m-o.mf);
+    const r=o.rent*fRent, g=o.mgmt*fMgmt;
+    o.sched.push(r+g+o.util); rentPaid+=r; mgmtPaid+=g;
+  }
+  o.ratio=o.area?o.narea/o.area*100:0;
+  o.depPy=o.area?o.dep/o.area:0;
+  o.rentPy=o.area?o.rent/o.area:0;
+  o.mgmtPy=o.area?o.mgmt/o.area:0;
+  o.effRent=o.rent*(12-o.rf)/12;                       // 실질 월 임대료 (RF 기준)
+  o.effRentPy=o.area?o.effRent/o.area:0;
+  o.noc=o.narea?(o.effRent+o.mgmt)/o.narea:0;
+  o.grossMonthly=o.rent+o.mgmt;
+  o.rentFreeAmt=o.rent*term-rentPaid;
+  o.mgmtFreeAmt=o.mgmt*term-mgmtPaid;
+  o.incentive=o.rentFreeAmt+o.mgmtFreeAmt+o.ti;
+  o.effMonthly=term?(rentPaid+mgmtPaid-o.ti)/term:0;    // 총 월 임차료 (실질)
+  o.M=o.rent+o.mgmt+o.util;
+  o.grossTotal=o.M*term;
+  o.netTotal=o.grossTotal-o.incentive;
+  o.effM=term?o.netTotal/term:0;
+  o.effMPy=o.area?o.effM/o.area:0;
+  return o;
+}
+function compute(){
+  const term=Math.round(num('#o_term')), rate=num('#o_rate')/100;
+  const aInc=$('#a_util_inc').checked;
+  const cur=metrics({key:'C',name:'현재',area:num('#a_area'),narea:num('#a_narea'),dep:num('#a_dep'),
+    rent:num('#a_rent'),mgmt:num('#a_mgmt'),util:aInc?0:num('#a_util'),inc:aInc,rf:0,fo:0,mf:0,ti:0,one:0},term);
+  cur.total=cur.netTotal;
+  const dedRows=[['원상복구비',num('#d_rest')],['미납 임차료·관리비',num('#d_arrear')],
+                 ['중개수수료 (현 임대건물)',num('#d_fee')],['기타 공제',num('#d_etc')]];
+  const deduct=dedRows.reduce((s,r)=>s+r[1],0);
+  const aRet=Math.max(0,cur.dep-deduct);
+  const list=[metrics(candidate('b','xa',$('#f_a').value||'후보 A','A'),term)];
+  if($('#use_b').checked) list.push(metrics(candidate('c','xb',$('#f_b').value||'후보 B','B'),term));
+  list.forEach(c=>{
+    c.total=c.netTotal+c.one;
+    c.diff=c.total-cur.total;
+    c.dM=cur.M-c.M; c.nerSave=cur.M-c.effM;
+    c.cum=[-(c.one-c.ti)];
+    for(let m=1;m<=term;m++) c.cum.push(c.cum[m-1]+(cur.M-c.sched[m-1]));
+    c.bep=null;
+    for(let m=1;m<=term;m++) if(c.cum[m-1]<0&&c.cum[m]>=0){c.bep=(m-1)+(-c.cum[m-1])/(c.cum[m]-c.cum[m-1]);break;}
+    if(c.cum[0]>=0) c.bep=0;
+    c.net=c.cum[term];
+    c.depGap=Math.max(0,c.dep-aRet); c.depFree=Math.max(0,aRet-c.dep); c.gapInterest=c.depGap*rate;
+  });
+  const low=list.reduce((x,y)=>y.total<x.total?y:x);
+  const best=list.reduce((x,y)=>y.net>x.net?y:x);
+  return {cur,list,low,best,term,rate,dedRows,deduct,aRet};
+}
+
+/* ---------- 차트 ---------- */
+function drawBar(d){
+  const W=182,L=27,R=27,x0=L,xw=W-L-R;
+  const rows=[{label:'현재',M:d.cur.M,k:'cur',segs:[d.cur.rent,d.cur.mgmt,d.cur.util]}]
+    .concat(d.list.map(c=>({label:c.name,M:c.M,k:c.key.toLowerCase(),segs:[c.rent,c.mgmt,c.util]})));
+  const max=Math.max(...rows.map(r=>r.M),1), bh=6.4, gap=2.2;
+  let s='',y=1.6;
+  rows.forEach(r=>{
+    const mid=y+bh/2+1; let cx=x0;
+    r.segs.forEach((v,i)=>{
+      const w=xw*v/max; if(w<=0.3) return;
+      s+=`<rect x="${cx.toFixed(2)}" y="${y.toFixed(2)}" width="${w.toFixed(2)}" height="${bh}" fill="var(--${r.k}-${i+1})" rx="0.5"/>`;
+      if(w>11) s+=`<text x="${(cx+w/2).toFixed(2)}" y="${mid.toFixed(2)}" text-anchor="middle" font-size="2.5" fill="${i===2?'var(--ink)':'#fff'}">${axisKR(v)}</text>`;
+      cx+=w;
+    });
+    const nm=r.label.length>7?r.label.slice(0,6)+'…':r.label;
+    s+=`<text x="${x0-2}" y="${mid.toFixed(2)}" text-anchor="end" font-size="2.8" fill="var(--ink2)">${nm}</text>`;
+    s+=`<text x="${W-R+2.2}" y="${(mid+0.2).toFixed(2)}" font-size="3.4" font-weight="700" fill="var(--ink)">${axisKR(r.M)}원</text>`;
+    y+=bh+gap;
+  });
+  const wNow=xw*d.cur.M/max;
+  s+=`<line x1="${(x0+wNow).toFixed(2)}" y1="0.6" x2="${(x0+wNow).toFixed(2)}" y2="${(y-gap+1).toFixed(2)}" stroke="var(--ink3)" stroke-width=".3" stroke-dasharray="1 1"/>`;
+  $('#chart_bar').setAttribute('viewBox',`0 0 182 ${(y-gap+2).toFixed(1)}`);
+  $('#chart_bar').innerHTML='<title>월 고정비 비교</title>'+s;
+}
+function niceScale(lo,hi,n){
+  if(hi-lo<=0)hi=lo+1;
+  const raw=(hi-lo)/n,mag=Math.pow(10,Math.floor(Math.log10(raw))),norm=raw/mag;
+  let step=norm<=1?1:norm<=2?2:norm<=2.5?2.5:norm<=5?5:10; step*=mag;
+  return {min:Math.floor(lo/step)*step,max:Math.ceil(hi/step)*step,step};
+}
+function drawLine(d){
+  const W=182,H=50,Lm=15,R=35,T=4.5,B=8.5;
+  const px=Lm,pw=W-Lm-R,py=T,ph=H-T-B;
+  const all=d.list.flatMap(c=>c.cum);
+  let lo=Math.min(0,...all),hi=Math.max(0,...all);
+  if(hi-lo<10000)hi=lo+100000;
+  const sc=niceScale(lo,hi,4);
+  if(sc.max-hi<sc.step*0.5)sc.max+=sc.step;
+  const X=m=>px+pw*m/d.term, Y=v=>py+ph*(sc.max-v)/(sc.max-sc.min);
+  const y0=Y(0);
+  const halo='paint-order="stroke" stroke="var(--paper)" stroke-width="0.9" stroke-linejoin="round"';
+  let s='';
+  d.list.forEach((c,i)=>{
+    const fm=Math.max(c.rf,c.fo); if(!fm) return;
+    const w=X(Math.min(fm,d.term))-px;
+    s+=`<rect x="${px}" y="${(py+i*1.5).toFixed(2)}" width="${w.toFixed(2)}" height="1.1" fill="var(--${c.key.toLowerCase()}-1)" opacity=".3"/>`;
+  });
+  for(let v=sc.min;v<=sc.max+sc.step*0.01;v+=sc.step){
+    const y=Y(v),zero=Math.abs(v)<sc.step*0.01;
+    s+=`<line x1="${px}" y1="${y.toFixed(2)}" x2="${px+pw}" y2="${y.toFixed(2)}" stroke="var(--rule2)" stroke-width=".25"/>`;
+    s+=`<text x="${px-1.8}" y="${(y+0.8).toFixed(2)}" text-anchor="end" font-size="2.3" fill="${zero?'var(--ink2)':'var(--ink3)'}">${axisKR(v)}</text>`;
+  }
+  const ends=[],beps=[];
+  d.list.forEach(c=>{
+    const col=`var(--${c.key.toLowerCase()}-1)`;
+    const pts=c.cum.map((v,m)=>[X(m),Y(v)]);
+    s+=`<path d="${pts.map((p,k)=>(k?'L':'M')+p[0].toFixed(2)+' '+p[1].toFixed(2)).join(' ')}" fill="none" stroke="${col}" stroke-width=".6" stroke-linejoin="round"/>`;
+    if(c.bep!==null){ s+=`<circle cx="${X(c.bep).toFixed(2)}" cy="${y0.toFixed(2)}" r="0.9" fill="${col}"/>`;
+      beps.push({x:X(c.bep),t:c.bep.toFixed(1)+'개월',col}); }
+    const last=pts[pts.length-1];
+    s+=`<circle cx="${last[0].toFixed(2)}" cy="${last[1].toFixed(2)}" r="0.9" fill="${col}"/>`;
+    ends.push({y:last[1],col,name:c.name,t:`${c.net>=0?'+':'−'}${comma(Math.abs(c.net))}원`});
+  });
+  s+=`<line x1="${px}" y1="${y0.toFixed(2)}" x2="${px+pw}" y2="${y0.toFixed(2)}" stroke="var(--ink)" stroke-width=".4"/>`;
+  const lane=px+pw,gap=4.2;
+  ends.sort((a,b)=>a.y-b.y);
+  let prev=py+1.4; ends.forEach(e=>{e.ly=Math.max(e.y,prev);prev=e.ly+gap;});
+  const bottom=py+ph-2.6, ov=prev-gap-bottom;
+  if(ov>0) ends.forEach(e=>e.ly=Math.max(py+1.4,e.ly-ov));
+  ends.forEach(e=>{
+    const bx=lane+2.4;
+    s+=`<path d="M ${lane.toFixed(2)} ${e.y.toFixed(2)} L ${bx.toFixed(2)} ${e.y.toFixed(2)} L ${bx.toFixed(2)} ${e.ly.toFixed(2)} L ${(bx+1.6).toFixed(2)} ${e.ly.toFixed(2)}" fill="none" stroke="${e.col}" stroke-width=".3" opacity=".75"/>`;
+    s+=`<text x="${(bx+2.4).toFixed(2)}" y="${(e.ly-0.5).toFixed(2)}" font-size="2.9" font-weight="700" fill="${e.col}">${e.t}</text>`;
+    s+=`<text x="${(bx+2.4).toFixed(2)}" y="${(e.ly+2.4).toFixed(2)}" font-size="2.1" fill="var(--ink3)">${e.name}</text>`;
+  });
+  beps.sort((a,b)=>a.x-b.x);
+  beps.forEach((l,k)=>{
+    const ly=Math.min(y0+4+k*3.4,py+ph-0.6), near=l.x>px+pw*0.72;
+    s+=`<line x1="${l.x.toFixed(2)}" y1="${(y0+0.9).toFixed(2)}" x2="${l.x.toFixed(2)}" y2="${(ly-1.9).toFixed(2)}" stroke="${l.col}" stroke-width=".3" opacity=".75"/>`;
+    s+=`<text x="${(l.x+(near?-1.6:1.6)).toFixed(2)}" y="${ly.toFixed(2)}" text-anchor="${near?'end':'start'}" font-size="2.6" font-weight="700" fill="${l.col}" ${halo}>회수 ${l.t}</text>`;
+  });
+  const step=d.term<=18?3:d.term<=36?6:12;
+  for(let m=0;m<=d.term;m+=step){
+    s+=`<line x1="${X(m).toFixed(2)}" y1="${py+ph}" x2="${X(m).toFixed(2)}" y2="${py+ph+1}" stroke="var(--rule)" stroke-width=".3"/>`;
+    s+=`<text x="${X(m).toFixed(2)}" y="${py+ph+3.2}" text-anchor="middle" font-size="2.3" fill="var(--ink3)">${m}</text>`;
+  }
+  s+=`<text x="${(px+pw).toFixed(2)}" y="${py+ph+6.4}" text-anchor="end" font-size="2.2" fill="var(--ink3)">이전 후 경과 개월</text>`;
+  $('#chart_line').innerHTML='<title>누적 손익 추이</title>'+s;
+  $('#line_legend').innerHTML=d.list.map(c=>
+    `<span><i style="background:var(--${c.key.toLowerCase()}-1)"></i>${c.name}${c.rf?` · RF ${c.rf}개월/년`:''}${c.fo?` · FO ${c.fo}개월`:''}</span>`).join('')+
+    `<span style="color:var(--ink3)">0선 통과 = 투자 회수 시점 · 상단 띠 = 초기 면제 구간</span>`;
+}
+
+/* ---------- 표 ---------- */
+function drawTables(d){
+  const cur=d.cur,L=d.list,T=d.term;
+  const cost=v=>`<td class="${v===0?'mut':(v<0?'g':'l')}">${v===0?'—':sign(v)}</td>`;
+  const plain=v=>`<td class="mut">${v===0?'—':sign(v)}</td>`;
+  const dash=()=>`<td class="mut">—</td>`;
+
+  const S=[cur].concat(L);
+  const addr={C:$('#m_addr_c').value,A:$('#m_addr_a').value,B:$('#m_addr_b').value};
+  const mv={C:$('#mv_c').value,A:$('#mv_a').value,B:$('#mv_b').value};
+  const pk={C:[num('#pk_c'),num('#pp_c'),num('#pf_c')],A:[num('#pk_a'),num('#pp_a'),num('#pf_a')],B:[num('#pk_b'),num('#pp_b'),num('#pf_b')]};
+  let s=`<thead><tr><th>구분</th>`+S.map(o=>`<th class="c${o.key.toLowerCase()}"><span class="dot${o.key}"></span>${o.name}</th>`).join('')+`</tr></thead><tbody>`;
+  s+=`<tr><td>위치 (주소)</td>`+S.map(o=>`<td style="text-align:left">${addr[o.key]||'—'}</td>`).join('')+`</tr>`;
+  s+=`<tr><td>임대면적 <span class="u">(계약)</span></td>`+S.map(o=>`<td>${o.area?comma(o.area)+'평':'—'}${o!==cur&&cur.area?` <span class="u">${sign(rnd1(o.area-cur.area))}</span>`:''}</td>`).join('')+`</tr>`;
+  s+=`<tr><td>전용면적</td>`+S.map(o=>`<td>${o.narea?comma(o.narea)+'평':'—'}${o!==cur&&cur.narea?` <span class="u">${sign(rnd1(o.narea-cur.narea))}</span>`:''}</td>`).join('')+`</tr>`;
+  s+=`<tr><td>전용률</td>`+S.map(o=>`<td>${o.ratio?o.ratio.toFixed(1)+'%':'—'}</td>`).join('')+`</tr>`;
+  s+=`<tr><td>입주 가능 시기</td>`+S.map(o=>`<td>${mv[o.key]||'—'}</td>`).join('')+`</tr>`;
+  s+=`<tr class="key"><td>주차 조건</td>`+S.map(o=>{const p=pk[o.key];
+    return `<td>기본 ${comma(p[0])}대${p[1]?` · 유료 ${comma(p[1])}대`:''}<br><span class="u">${p[1]?comma(p[2])+'원/대·월 · 월 '+comma(p[1]*p[2])+'원':'유료 주차 없음'}</span></td>`;}).join('')+`</tr>`;
+  $('#tbl_site').innerHTML=s+'</tbody>';
+
+  let b=`<thead><tr><th>후보지</th><th>임대면적</th><th>NOC <span class="u">원/전용평</span></th><th>총 월 임차료(실질)</th><th>일회성 비용</th><th>${T}개월 총 소요 증감</th></tr></thead><tbody>`;
+  L.forEach(c=>{
+    const w=(c===d.low&&L.length>1);
+    b+=`<tr class="${w?'low':''}"><td><span class="dot${c.key}"></span>${c.name}${w?'<span class="tag">총 소요 최저</span>':''}</td>`+
+       `<td>${comma(c.area)}평</td><td>${comma(c.noc)}원</td><td>${comma(c.effMonthly)}원</td><td>${comma(c.one)}원</td>`+
+       `<td><b style="color:${c.diff<=0?'var(--gain)':'var(--ink)'}">${signWon(c.diff)}</b></td></tr>`;
+  });
+  $('#tbl_band').innerHTML=b+'</tbody>';
+
+  let b3=`<thead><tr><th>후보지</th><th>월 고정비 절감<span class="u"> 명목</span></th><th>실질 월 절감<span class="u"> 인센티브 반영</span></th><th>일회성 비용</th><th>투자 회수</th><th>${T}개월 순효과</th></tr></thead><tbody>`;
+  L.forEach(c=>{
+    const w=(c===d.best&&L.length>1);
+    b3+=`<tr class="${w?'low':''}"><td><span class="dot${c.key}"></span>${c.name}${w?'<span class="tag">순효과 최대</span>':''}</td>`+
+        `<td style="color:${c.dM>=0?'var(--gain)':'var(--loss)'}">${signWon(c.dM)}</td>`+
+        `<td style="color:${c.nerSave>=0?'var(--gain)':'var(--loss)'}">${signWon(Math.round(c.nerSave))}</td>`+
+        `<td>${comma(c.one)}원</td><td>${c.bep!==null?c.bep.toFixed(1)+'개월':'기간 내 미회수'}</td>`+
+        `<td><b style="color:${c.net>=0?'var(--gain)':'var(--loss)'}">${signWon(c.net)}</b></td></tr>`;
+  });
+  $('#tbl_band3').innerHTML=b3+'</tbody>';
+
+  $('#dep_g').style.gridTemplateColumns=`1fr repeat(${L.length},1fr)`;
+  let g=`<div class="dep-c"><span class="dk">현 사무실 반환 예상</span><b>${comma(d.aRet)}원</b>`+
+    `<span class="ds">계약 ${comma(cur.dep)}원 − 공제 ${comma(d.deduct)}원<br>${d.dedRows.filter(r=>r[1]).map(r=>r[0]).join(' · ')||'공제 없음'}</span></div>`;
+  L.forEach(c=>{g+=`<div class="dep-c"><span class="dk"><span class="dot${c.key}"></span>${c.name} 추가 확보 필요</span>`+
+    `<b style="color:var(--${c.key.toLowerCase()}-1)">${c.depGap?comma(c.depGap)+'원':'없음'}</b>`+
+    `<span class="ds">보증금 ${comma(c.dep)}원${c.depFree?` · 반환액 ${comma(c.depFree)}원 여유`:''}`+
+    `${c.depGap?`<br>연 ${num('#o_rate')}% 기준 이자 ${comma(Math.round(c.gapInterest))}원/년`:'<br>반환액으로 충당 가능'}</span></div>`;});
+  $('#dep_g').innerHTML=g;
+
+  let t=`<thead><tr><th>항목</th><th class="cc">현재</th>`+L.map(c=>`<th class="c${c.key.toLowerCase()}">${c.name}</th><th class="dv">증감</th>`).join('')+`</tr></thead><tbody>`;
+  const grp=n=>`<tr class="grp"><td colspan="${2+L.length*2}">${n}</td></tr>`;
+  t+=grp('면적');
+  t+=`<tr><td>임대면적 <span class="u">평</span></td><td>${comma(cur.area)}</td>`+L.map(c=>`<td>${comma(c.area)}</td>`+plain(rnd1(c.area-cur.area))).join('')+`</tr>`;
+  t+=`<tr><td>전용면적 <span class="u">평</span></td><td>${comma(cur.narea)}</td>`+L.map(c=>`<td>${comma(c.narea)}</td>`+plain(rnd1(c.narea-cur.narea))).join('')+`</tr>`;
+  t+=`<tr><td>해당면적 전용률</td><td>${cur.ratio.toFixed(1)}%</td>`+L.map(c=>`<td>${c.ratio.toFixed(1)}%</td><td class="${c.ratio>=cur.ratio?'g':'l'}">${(c.ratio-cur.ratio>=0?'+':'−')+Math.abs(c.ratio-cur.ratio).toFixed(1)}%p</td>`).join('')+`</tr>`;
+  t+=grp('평당 단가 · 원/임대평');
+  t+=`<tr><td>보증금</td><td>${comma(cur.depPy)}</td>`+L.map(c=>`<td>${comma(c.depPy)}</td>`+cost(Math.round(c.depPy-cur.depPy))).join('')+`</tr>`;
+  t+=`<tr><td>월 임대료</td><td>${comma(cur.rentPy)}</td>`+L.map(c=>`<td>${comma(c.rentPy)}</td>`+cost(Math.round(c.rentPy-cur.rentPy))).join('')+`</tr>`;
+  t+=`<tr><td>렌트프리 <span class="u">개월/년</span></td>`+dash()+L.map(c=>`<td>${c.rf?c.rf+'개월':'<span class="mut">없음</span>'}</td>`+dash()).join('')+`</tr>`;
+  t+=`<tr class="hl"><td>실질 월 임대료 <span class="u">RF 적용</span></td><td>${comma(cur.rentPy)}</td>`+L.map(c=>`<td>${comma(c.effRentPy)}</td>`+cost(Math.round(c.effRentPy-cur.rentPy))).join('')+`</tr>`;
+  t+=`<tr><td>월 관리비</td><td>${comma(cur.mgmtPy)}</td>`+L.map(c=>`<td>${comma(c.mgmtPy)}</td>`+cost(Math.round(c.mgmtPy-cur.mgmtPy))).join('')+`</tr>`;
+  t+=`<tr><td>관리비 면제 기간 <span class="u">개월</span></td>`+dash()+L.map(c=>`<td>${c.mf?c.mf+'개월':'<span class="mut">없음</span>'}</td>`+dash()).join('')+`</tr>`;
+  t+=`<tr><td>무상 인테리어 공사기간 <span class="u">임대료 면제·개월</span></td>`+dash()+L.map(c=>`<td>${c.fo?c.fo+'개월':'<span class="mut">없음</span>'}</td>`+dash()).join('')+`</tr>`;
+  t+=`<tr class="key"><td>NOC <span class="u">(실질임대료+관리비)/전용평</span></td><td>${comma(cur.noc)}</td>`+L.map(c=>`<td>${comma(c.noc)}</td>`+cost(Math.round(c.noc-cur.noc))).join('')+`</tr>`;
+  t+=grp('총액 · 원');
+  t+=`<tr><td>총 보증금</td><td>${comma(cur.dep)}</td>`+L.map(c=>`<td>${comma(c.dep)}</td>`+plain(c.dep-cur.dep)).join('')+`</tr>`;
+  t+=`<tr><td>총 월 임대료</td><td>${comma(cur.rent)}</td>`+L.map(c=>`<td>${comma(c.rent)}</td>`+cost(c.rent-cur.rent)).join('')+`</tr>`;
+  t+=`<tr><td>총 실질 월 임대료 <span class="u">RF 적용</span></td><td>${comma(cur.rent)}</td>`+L.map(c=>`<td>${comma(c.effRent)}</td>`+cost(Math.round(c.effRent-cur.rent))).join('')+`</tr>`;
+  t+=`<tr><td>총 월 관리비</td><td>${comma(cur.mgmt)}</td>`+L.map(c=>`<td>${comma(c.mgmt)}</td>`+cost(c.mgmt-cur.mgmt)).join('')+`</tr>`;
+  t+=`<tr><td>총 월 임차료 <span class="u">명목</span></td><td>${comma(cur.grossMonthly)}</td>`+L.map(c=>`<td>${comma(c.grossMonthly)}</td>`+cost(c.grossMonthly-cur.grossMonthly)).join('')+`</tr>`;
+  t+=`<tr class="net"><td>총 월 임차료 <span class="u">실질 · FR·FO·TI 포함</span></td><td>${comma(cur.grossMonthly)}</td>`+L.map(c=>`<td>${comma(c.effMonthly)}</td>`+cost(Math.round(c.effMonthly-cur.grossMonthly))).join('')+`</tr>`;
+  $('#tbl_lease').innerHTML=t+'</tbody>';
+  $('#s2sub').textContent='증감은 현재 사무실 대비 · 수도·전기는 별도';
+
+  let x=`<thead><tr><th>항목</th>`+L.map(c=>`<th class="c${c.key.toLowerCase()}">${c.name}</th>`).join('')+`</tr></thead><tbody>`;
+  L[0].rows.forEach((r,i)=>{x+=`<tr><td>${r[0]}</td>`+L.map(c=>`<td>${comma(c.rows[i][1])}</td>`).join('')+`</tr>`;});
+  x+=`<tr class="net"><td>합계</td>`+L.map(c=>`<td>${comma(c.one)}</td>`).join('')+`</tr>`;
+  $('#tbl_cost').innerHTML=x+'</tbody>';
+
+  let y=`<thead><tr><th>구분</th>`+L.map(c=>`<th class="c${c.key.toLowerCase()}">${c.name}</th>`).join('')+`</tr></thead><tbody>`;
+  y+=`<tr><td>월 고정비 <span class="u">임차료+수도전기</span></td>`+L.map(c=>`<td>${comma(c.M)}</td>`).join('')+`</tr>`;
+  y+=`<tr><td>임대 총부담 <span class="u">${T}개월 명목</span></td>`+L.map(c=>`<td>${comma(c.grossTotal)}</td>`).join('')+`</tr>`;
+  y+=`<tr><td>인센티브 <span class="u">FR·FO·TI</span></td>`+L.map(c=>`<td class="g">− ${comma(c.incentive)}</td>`).join('')+`</tr>`;
+  y+=`<tr><td>일회성 이전 비용</td>`+L.map(c=>`<td>${comma(c.one)}</td>`).join('')+`</tr>`;
+  y+=`<tr class="key"><td>총 소요</td>`+L.map(c=>`<td>${comma(c.total)}</td>`).join('')+`</tr>`;
+  y+=`<tr><td>현재 잔류 시 <span class="u">${T}개월</span></td>`+L.map(()=>`<td class="mut">${comma(cur.total)}</td>`).join('')+`</tr>`;
+  y+=`<tr class="net"><td>현재 대비 증감</td>`+L.map(c=>`<td class="${c.diff<=0?'g':''}">${signWon(c.diff)}</td>`).join('')+`</tr>`;
+  $('#tbl_total').innerHTML=y+'</tbody>';
+}
+
+/* ---------- 렌더 ---------- */
+function render(){
+  syncUI();
+  const d=compute(),cur=d.cur,L=d.list;
+  $('#ret_out').innerHTML=
+    `<div class="cr"><span>계약 보증금</span><span>${comma(cur.dep)}원</span></div>`+
+    `<div class="cr"><span>공제 합계</span><span style="color:var(--loss)">− ${comma(d.deduct)}원</span></div>`+
+    `<div class="cv"><span>반환 예상 보증금</span><b>${comma(d.aRet)}원</b></div>`;
+
+  const line=`현 사업장 <b>${$('#f_now').value||'—'}</b> → 후보지 <b>${L.map(c=>c.name).join(' · ')}</b><br>`+
+    `계약 기간 <b>${d.term}개월</b> · 작성 <b>${$('#f_by').value||'—'}</b> · <b>${$('#f_dt').value||'—'}</b>`;
+  $$('.o_line').forEach(e=>e.innerHTML=line);
+
+  const low=d.low, save=low.diff<=0;
+  $('#verdict2').className='verdict '+(save?'g':'n');
+  $('#v2k').textContent=`${low.name} · ${d.term}개월 총 소요 기준`;
+  $('#v2v').textContent=(save?'절감 ':'추가 부담 ')+shortKR(Math.abs(low.diff));
+  $('#v2s').innerHTML=`임대면적 ${comma(cur.area)}평 → ${comma(low.area)}평 · 전용 ${comma(cur.narea)} → ${comma(low.narea)}평<br>`+
+    `NOC ${comma(cur.noc)} → ${comma(low.noc)}원/전용평 (${low.noc<=cur.noc?'▼':'▲'} ${comma(Math.abs(low.noc-cur.noc))}원)`;
+
+  const best=d.best, up=best.net>=0;
+  $('#verdict3').className='verdict '+(up?'g':'l');
+  $('#v3k').textContent=`${best.name} · ${d.term}개월 손익 기준`;
+  $('#v3v').textContent=(up?'이득 ':'손실 ')+shortKR(Math.abs(best.net));
+  $('#v3s').textContent=up
+    ? (best.bep!==null?`투자 회수 ${best.bep.toFixed(1)}개월 · 실질 월 절감 ${comma(Math.round(best.nerSave))}원`:'분석 기간 내 순이익 발생')
+    : `${d.term}개월 내 회수되지 않음 · 확장 이전이면 아래 해석 참고`;
+
+  drawTables(d); drawBar(d); drawLine(d);
+
+  $('#foot1').innerHTML=`
+    <b>지도</b> · 카카오 앱키를 넣으면 카카오맵으로, 없으면 OpenStreetMap으로 표시됩니다. 핀은 대략적 위치 표시용이며 통근 시간·대중교통 접근성은 별도 조사가 필요합니다.<br>
+    <b>주차</b> · 유료 주차비는 월 고정비에 포함되지 않으므로 필요 시 별도 예산으로 반영해야 합니다.<br>
+    <b>입주 가능 시기</b> · 인테리어 공사 기간과 기존 임대차 만료일을 함께 고려해 이전 일정을 확정해야 합니다.`;
+
+  const inc=L.map(c=>`${c.name} FR ${c.rf}개월/년${c.fo?` · FO ${c.fo}개월`:''}${c.mf?` · 관리비면제 ${c.mf}개월`:''}${c.ti?` · TI ${comma(c.ti)}원`:''}`).join(' / ');
+  $('#foot2').innerHTML=`
+    <b>산출 기준</b> · 평당 단가는 <b>임대면적</b> 기준, NOC는 <b>전용면적</b> 기준입니다. 실질 월 임대료 = 월 임대료 × (12 − 렌트프리 개월)/12.
+    총 월 임차료(실질)는 렌트프리(FR)에 더해 무상 공사기간(FO)·관리비 면제·TI 지원금을 계약 기간으로 나눠 반영한 값입니다 (${inc}).
+    수도·전기는 실사용 정산 항목이라 임차료에서 제외하고 월 고정비와 총 소요에만 포함했으며 월평균 추정치입니다.<br>
+    <b>확장 이전의 해석</b> · 면적이 늘면 총 소요 증가는 당연한 결과이므로 증감액만으로 타당성을 판단하지 않습니다. <b>NOC와 평당 단가가 개선되는지</b>, 늘어난 면적이 인원·업무 계획에 부합하는지를 함께 검토해야 합니다.<br>
+    <b>보증금</b> · 계약 ${comma(cur.dep)}원 − 공제 ${comma(d.deduct)}원 = 반환 예상 ${comma(d.aRet)}원. 퇴거 시 반환되는 자산이므로 비용에서 제외했고 필요 자금 규모만 별도 표시했습니다.<br>
+    <b>미반영 항목</b> · 화폐의 시간가치(NPV), 임대료·관리비 인상률, 중도 해지 위약금, 업무 중단 손실, 유료 주차비, 통근 여건 변화.`;
+
+  $('#foot3').innerHTML=`
+    <b>산출 기준</b> · 누적 손익 = (현재 월 고정비 − 이전 후 월 실부담) 누계 − 일회성 이전 비용. 렌트프리·무상 공사기간·관리비 면제는 <b>실제 발생 시점</b>으로, TI 지원금은 이전 시점 유입으로 반영했습니다.
+    보증금은 원금·이자 모두 손익에서 제외했습니다.<br>
+    <b>이 페이지의 적용 범위</b> · 손익과 투자 회수는 <b>현재와 비슷하거나 더 저렴한 조건으로 옮기는 경우</b>에 의미가 있습니다.
+    면적을 늘리는 확장 이전이라면 손실로 표시되는 것이 정상이므로, 이 페이지 대신 「임대 조건·비용 비교」의 NOC·평당 단가로 판단해야 합니다.<br>
+    <b>미반영 항목</b> · 화폐의 시간가치(NPV), 임대료 인상률, 중도 해지 위약금, 업무 중단 손실, 좌석 수용력 변화.`;
+}
+
+function fit(){
+  const stage=$('#stage'),scaler=$('#scaler'),s1=$('.sheet');
+  scaler.style.transform='none';
+  const avail=stage.clientWidth-56, w=s1.offsetWidth, h=scaler.offsetHeight;
+  const sc=Math.min(1,avail/w);
+  scaler.style.transform=`scale(${sc})`;
+  stage.style.height=(h*sc+88)+'px';
+  const a4=w*297/210, warn=$('#pagewarn');
+  const names={sheet1:'입지 개요',sheet2:'임대 조건·비용',sheet3:'손익 분석'};
+  const over=$$('.sheet:not(.hide)').map(el=>[names[el.id],el.scrollHeight-a4]).filter(([,o])=>o>1);
+  if(over.length){warn.classList.add('on');
+    warn.innerHTML=over.map(([n,o])=>`「${n}」 내용이 A4를 <b>약 ${Math.round(o/w*210)}mm</b> 초과합니다.`).join('<br>');
+  }else warn.classList.remove('on');
+}
+window.addEventListener('resize',fit);
+render(); syncPages(); drawMap(); paintGeo(); fit();
+new ResizeObserver(fit).observe($('#scaler'));
+</script>
+</body>
+</html>
