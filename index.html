@@ -35,8 +35,9 @@ fieldset{border:0;border-top:1px solid var(--rule);margin:0 0 16px;padding:14px 
 legend{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);padding:0 8px 0 0}
 .row{display:grid;gap:3px;margin-bottom:9px}
 .row label{font-size:12.5px;color:var(--ink2)}
-input[type=text],input[type=number],input[type=password]{width:100%;padding:7px 9px;border:1px solid var(--rule);border-radius:5px;background:var(--paper);
+input[type=text],input[type=number],input[type=password],select{width:100%;padding:7px 9px;border:1px solid var(--rule);border-radius:5px;background:var(--paper);
   font-variant-numeric:tabular-nums;font-size:13.5px;text-align:right}
+select{text-align:left;font-variant-numeric:normal}
 input[type=text].txt,input[type=password]{text-align:left;font-variant-numeric:normal}
 .hint{font-size:10.5px;color:var(--ink3);text-align:right;min-height:12px;font-variant-numeric:tabular-nums;display:block}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -180,6 +181,15 @@ table.dt{width:100%;border-collapse:collapse;font-size:7.8pt;font-variant-numeri
 .cols{display:grid;grid-template-columns:1.05fr 1fr;gap:6mm;margin-top:auto}
 .foot{border-top:1px solid var(--rule);margin-top:3.2mm;padding-top:2mm;font-size:6.6pt;color:var(--ink3);line-height:1.5}
 .foot b{color:var(--ink2);font-weight:600}
+.credit{display:flex;align-items:baseline;justify-content:space-between;gap:4mm;margin-top:1.8mm;padding-top:1.4mm;border-top:1px solid var(--rule2)}
+.credit .cr-l{font-size:6.2pt;color:var(--ink3)}
+.credit .cr-r{font-family:var(--mono);font-size:6.6pt;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);white-space:nowrap}
+.credit .cr-r b{color:var(--ink2);font-weight:700}
+.panel .brandline{display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  margin-top:26px;padding-top:12px;border-top:1px solid var(--rule)}
+.panel .brandline span{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.panel .brandline b{color:var(--ink2);font-weight:700}
+.panel .brandline em{font-style:normal;font-size:10px;color:var(--ink3)}
 .spacer{margin-top:auto}
 
 @media (max-width:1040px){
@@ -272,6 +282,12 @@ table.dt{width:100%;border-collapse:collapse;font-size:7.8pt;font-variant-numeri
       <div class="gc"><input class="txt" type="text" id="mv_c" value="-"></div>
       <div class="gc"><input class="txt" type="text" id="mv_a" value="2026. 10."></div>
       <div class="gc"><input class="txt" type="text" id="mv_b" value="2026. 12."></div></div>
+    <div class="sub-lbl">주차 형태</div>
+    <div class="g3">
+      <div class="gc"><select id="pt_c"><option>자주식</option><option>기계식</option><option>자주식+기계식</option><option>—</option></select></div>
+      <div class="gc"><select id="pt_a"><option>자주식</option><option>기계식</option><option>자주식+기계식</option><option>—</option></select></div>
+      <div class="gc"><select id="pt_b"><option>자주식</option><option>기계식</option><option>자주식+기계식</option><option>—</option></select></div>
+    </div>
     <div class="sub-lbl">주차 · 기본(무료) 대수</div>
     <div class="g3">
       <div class="gc"><input type="number" id="pk_c" min="0" step="1" value="6"></div>
@@ -415,6 +431,7 @@ table.dt{width:100%;border-collapse:collapse;font-size:7.8pt;font-variant-numeri
     <button type="button" class="btn-p" id="btn_print">인쇄 / PDF 저장</button>
     <button type="button" class="btn-s" id="btn_reset">기본값으로</button>
   </div>
+  <div class="brandline"><span>Built by <b>Ray</b></span><em>v1.1</em></div>
 </form>
 
 <div class="stage" id="stage">
@@ -440,7 +457,9 @@ table.dt{width:100%;border-collapse:collapse;font-size:7.8pt;font-variant-numeri
       <table class="dt" id="tbl_site"></table>
     </section>
     <div class="spacer"></div>
-    <footer class="foot" id="foot1"></footer>
+    <footer class="foot"><div id="foot1"></div>
+      <div class="credit"><span class="cr-l">사무실 이전 조건 비교 검토 도구</span><span class="cr-r">Built by <b>Ray</b></span></div>
+    </footer>
   </div>
 
   <!-- ===== 임대 조건 · 비용 ===== -->
@@ -471,7 +490,9 @@ table.dt{width:100%;border-collapse:collapse;font-size:7.8pt;font-variant-numeri
       <section><div class="sec-h"><span class="n">03</span><h2>일회성 이전 비용</h2></div><table class="dt" id="tbl_cost"></table></section>
       <section><div class="sec-h"><span class="n">04</span><h2>계약 기간 총 소요</h2></div><table class="dt" id="tbl_total"></table></section>
     </div>
-    <footer class="foot" id="foot2"></footer>
+    <footer class="foot"><div id="foot2"></div>
+      <div class="credit"><span class="cr-l">사무실 이전 조건 비교 검토 도구</span><span class="cr-r">Built by <b>Ray</b></span></div>
+    </footer>
   </div>
 
   <!-- ===== 손익 분석 ===== -->
@@ -505,7 +526,9 @@ table.dt{width:100%;border-collapse:collapse;font-size:7.8pt;font-variant-numeri
       <div class="legend" id="line_legend"></div>
     </section>
     <div class="spacer"></div>
-    <footer class="foot" id="foot3"></footer>
+    <footer class="foot"><div id="foot3"></div>
+      <div class="credit"><span class="cr-l">사무실 이전 조건 비교 검토 도구</span><span class="cr-r">Built by <b>Ray</b></span></div>
+    </footer>
   </div>
 
  </div>
@@ -636,7 +659,8 @@ function syncPages(){
 $('#o_term').addEventListener('input',()=>{$('#o_term_o').textContent=$('#o_term').value+'개월';render();autoSave();});
 ['#a_area','#a_narea','#b_area','#b_narea','#c_area','#c_narea','#b_rf','#c_rf','#b_fo','#c_fo','#b_mf','#c_mf',
  '#o_rate','#use_b','#f_now','#f_a','#f_b','#f_by','#f_dt','#a_util_inc','#b_util_inc','#c_util_inc',
- '#mv_c','#mv_a','#mv_b','#pk_c','#pk_a','#pk_b','#pp_c','#pp_a','#pp_b','#m_addr_c','#m_addr_a','#m_addr_b']
+ '#mv_c','#mv_a','#mv_b','#pk_c','#pk_a','#pk_b','#pp_c','#pp_a','#pp_b',
+ '#pt_c','#pt_a','#pt_b','#m_addr_c','#m_addr_a','#m_addr_b']
  .forEach(s=>$(s).addEventListener('input',()=>{syncUI();syncPy();render();autoSave();}));
 ['#lat_c','#lng_c','#lat_a','#lng_a','#lat_b','#lng_b','#m_zoom']
  .forEach(s=>$(s).addEventListener('input',()=>{syncUI();render();drawMap();}));
@@ -999,7 +1023,9 @@ function drawTables(d){
   const S=[cur].concat(L);
   const addr={C:$('#m_addr_c').value,A:$('#m_addr_a').value,B:$('#m_addr_b').value};
   const mv={C:$('#mv_c').value,A:$('#mv_a').value,B:$('#mv_b').value};
-  const pk={C:[num('#pk_c'),num('#pp_c'),num('#pf_c')],A:[num('#pk_a'),num('#pp_a'),num('#pf_a')],B:[num('#pk_b'),num('#pp_b'),num('#pf_b')]};
+  const pk={C:[num('#pk_c'),num('#pp_c'),num('#pf_c'),$('#pt_c').value],
+            A:[num('#pk_a'),num('#pp_a'),num('#pf_a'),$('#pt_a').value],
+            B:[num('#pk_b'),num('#pp_b'),num('#pf_b'),$('#pt_b').value]};
   let s=`<thead><tr><th>구분</th>`+S.map(o=>`<th class="c${o.key.toLowerCase()}"><span class="dot${o.key}"></span>${o.name}</th>`).join('')+`</tr></thead><tbody>`;
   s+=`<tr><td>위치 (주소)</td>`+S.map(o=>`<td style="text-align:left">${addr[o.key]||'—'}</td>`).join('')+`</tr>`;
   s+=`<tr><td>임대면적 <span class="u">(계약)</span></td>`+S.map(o=>`<td>${o.area?comma(o.area)+'평':'—'}${o!==cur&&cur.area?` <span class="u">${sign(rnd1(o.area-cur.area))}</span>`:''}</td>`).join('')+`</tr>`;
@@ -1007,7 +1033,8 @@ function drawTables(d){
   s+=`<tr><td>전용률</td>`+S.map(o=>`<td>${o.ratio?o.ratio.toFixed(1)+'%':'—'}</td>`).join('')+`</tr>`;
   s+=`<tr><td>입주 가능 시기</td>`+S.map(o=>`<td>${mv[o.key]||'—'}</td>`).join('')+`</tr>`;
   s+=`<tr class="key"><td>주차 조건</td>`+S.map(o=>{const p=pk[o.key];
-    return `<td>기본 ${comma(p[0])}대${p[1]?` · 유료 ${comma(p[1])}대`:''}<br><span class="u">${p[1]?comma(p[2])+'원/대·월 · 월 '+comma(p[1]*p[2])+'원':'유료 주차 없음'}</span></td>`;}).join('')+`</tr>`;
+    const t=(p[3]&&p[3]!=='—')?`${p[3]} · `:'';
+    return `<td>기본 ${comma(p[0])}대${p[1]?` · 유료 ${comma(p[1])}대`:''}<br><span class="u">${t}${p[1]?comma(p[2])+'원/대·월':'유료 주차 없음'}</span></td>`;}).join('')+`</tr>`;
   $('#tbl_site').innerHTML=s+'</tbody>';
 
   let b=`<thead><tr><th>후보지</th><th>임대면적</th><th>NOC <span class="u">원/전용평</span></th><th>총 월 임차료(실질)</th><th>일회성 비용</th><th>${T}개월 총 소요 증감</th></tr></thead><tbody>`;
@@ -1136,7 +1163,7 @@ function render(){
 const SCHEMA=1;
 const SKIP=new Set(['k_key','file_in']);          // 앱키·파일선택은 저장 대상 아님
 function ioFields(){
-  return $$('#panel input').filter(el=>el.id && !SKIP.has(el.id) && !el.dataset.py);
+  return $$('#panel input, #panel select').filter(el=>el.id && !SKIP.has(el.id) && !el.dataset.py);
 }
 function collect(){
   const data={};
