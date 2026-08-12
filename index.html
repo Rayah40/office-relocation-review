@@ -83,6 +83,17 @@ input[type=text].txt,input[type=password]{text-align:left;font-variant-numeric:n
 .provider{font-size:11px;padding:6px 9px;border-radius:5px;background:var(--neutral-soft);color:var(--new);margin-top:8px;line-height:1.5}
 .pagewarn{display:none;margin-top:14px;padding:9px 11px;border-radius:6px;background:var(--loss-soft);color:var(--loss);font-size:11.5px;line-height:1.5}
 .pagewarn.on{display:block}
+.ioline{display:flex;gap:6px;margin-top:8px}
+.ioline button{flex:1;padding:7px;border-radius:5px;border:1px solid var(--rule);background:var(--paper);font-size:11.5px;cursor:pointer}
+.ioline button:hover{border-color:var(--new);color:var(--new)}
+.iostat{font-size:11px;color:var(--ink3);margin-top:6px;line-height:1.5;min-height:14px}
+.iostat.ok{color:var(--gain)} .iostat.ng{color:var(--loss)}
+.py{background:#FBFCFD}
+.py input{border-style:dashed}
+.tip{font-size:10.5px;color:var(--ink3);line-height:1.5;margin:2px 0 8px}
+.copybtn{width:100%;margin:2px 0 10px;padding:6px;border-radius:5px;border:1px solid var(--rule);
+  background:var(--paper);font-size:11.5px;color:var(--ink2);cursor:pointer}
+.copybtn:hover{border-color:var(--new);color:var(--new)}
 .actions{display:flex;gap:8px;margin-top:14px}
 .actions button{flex:1;padding:9px;border-radius:6px;border:1px solid var(--new);cursor:pointer;font-size:13px}
 .btn-p{background:var(--new);color:#fff}
@@ -283,7 +294,10 @@ table.dt{width:100%;border-collapse:collapse;font-size:7.8pt;font-variant-numeri
       <div class="row"><label for="a_area">임대면적 (평)</label><input type="number" id="a_area" min="0" step="0.1" value="120"></div>
       <div class="row"><label for="a_narea">전용면적 (평)</label><input type="number" id="a_narea" min="0" step="0.1" value="66"></div>
     </div>
-    <div class="row"><label for="a_dep">보증금 (계약)</label><input type="text" inputmode="numeric" id="a_dep" data-money value="100000000"><span class="hint"></span></div>
+    <div class="two">
+      <div class="row"><label for="a_dep">보증금 (계약)</label><input type="text" inputmode="numeric" id="a_dep" data-money value="100000000"><span class="hint"></span></div>
+      <div class="row py"><label for="a_deppy">평당 보증금</label><input type="text" inputmode="numeric" id="a_deppy" data-py="a_dep,a_area"></div>
+    </div>
     <div class="sub-lbl">보증금에서 공제되는 항목</div>
     <div class="row"><label for="d_rest">원상복구비</label><input type="text" inputmode="numeric" id="d_rest" data-money value="15000000"><span class="hint"></span></div>
     <div class="row"><label for="d_arrear">미납 임차료·관리비</label><input type="text" inputmode="numeric" id="d_arrear" data-money value="0"><span class="hint"></span></div>
@@ -291,8 +305,14 @@ table.dt{width:100%;border-collapse:collapse;font-size:7.8pt;font-variant-numeri
     <div class="row"><label for="d_etc">기타 공제</label><input type="text" inputmode="numeric" id="d_etc" data-money value="0"><span class="hint"></span></div>
     <div class="calcout" id="ret_out"></div>
     <div class="sub-lbl">월 비용</div>
-    <div class="row"><label for="a_rent">월 임대료</label><input type="text" inputmode="numeric" id="a_rent" data-money value="8500000"><span class="hint"></span></div>
-    <div class="row"><label for="a_mgmt">월 관리비</label><input type="text" inputmode="numeric" id="a_mgmt" data-money value="3200000"><span class="hint"></span></div>
+    <div class="two">
+      <div class="row"><label for="a_rent">월 임대료</label><input type="text" inputmode="numeric" id="a_rent" data-money value="8500000"><span class="hint"></span></div>
+      <div class="row py"><label for="a_rentpy">평당 임대료</label><input type="text" inputmode="numeric" id="a_rentpy" data-py="a_rent,a_area"></div>
+    </div>
+    <div class="two">
+      <div class="row"><label for="a_mgmt">월 관리비</label><input type="text" inputmode="numeric" id="a_mgmt" data-money value="3200000"><span class="hint"></span></div>
+      <div class="row py"><label for="a_mgmtpy">평당 관리비</label><input type="text" inputmode="numeric" id="a_mgmtpy" data-py="a_mgmt,a_area"></div>
+    </div>
     <div class="row"><label for="a_util">월 수도·전기 (냉난방)</label><input type="text" inputmode="numeric" id="a_util" data-money value="1500000"><span class="hint"></span></div>
     <label class="check"><input type="checkbox" id="a_util_inc"> 수도·전기가 관리비에 포함됨</label>
   </fieldset>
@@ -306,15 +326,25 @@ table.dt{width:100%;border-collapse:collapse;font-size:7.8pt;font-variant-numeri
     <div class="g2"><span class="gl">전용면적 (평)</span>
       <div class="gc"><input type="number" id="b_narea" min="0" step="0.1" value="92"></div>
       <div class="gc"><input type="number" id="c_narea" min="0" step="0.1" value="81"></div></div>
+    <p class="tip">금액은 <b>1.5억</b>, <b>850만</b>처럼 단위를 붙여 입력할 수 있습니다. 평당가를 넣으면 총액이, 총액을 넣으면 평당가가 자동으로 채워집니다.</p>
     <div class="g2"><span class="gl">보증금</span>
       <div class="gc"><input type="text" inputmode="numeric" id="b_dep" data-money value="150000000"><span class="hint"></span></div>
       <div class="gc"><input type="text" inputmode="numeric" id="c_dep" data-money value="120000000"><span class="hint"></span></div></div>
+    <div class="g2 py"><span class="gl">평당 보증금</span>
+      <div class="gc"><input type="text" inputmode="numeric" id="b_deppy" data-py="b_dep,b_area"></div>
+      <div class="gc"><input type="text" inputmode="numeric" id="c_deppy" data-py="c_dep,c_area"></div></div>
     <div class="g2"><span class="gl">월 임대료</span>
       <div class="gc"><input type="text" inputmode="numeric" id="b_rent" data-money value="10400000"><span class="hint"></span></div>
       <div class="gc"><input type="text" inputmode="numeric" id="c_rent" data-money value="10500000"><span class="hint"></span></div></div>
+    <div class="g2 py"><span class="gl">평당 임대료</span>
+      <div class="gc"><input type="text" inputmode="numeric" id="b_rentpy" data-py="b_rent,b_area"></div>
+      <div class="gc"><input type="text" inputmode="numeric" id="c_rentpy" data-py="c_rent,c_area"></div></div>
     <div class="g2"><span class="gl">월 관리비</span>
       <div class="gc"><input type="text" inputmode="numeric" id="b_mgmt" data-money value="3600000"><span class="hint"></span></div>
       <div class="gc"><input type="text" inputmode="numeric" id="c_mgmt" data-money value="3000000"><span class="hint"></span></div></div>
+    <div class="g2 py"><span class="gl">평당 관리비</span>
+      <div class="gc"><input type="text" inputmode="numeric" id="b_mgmtpy" data-py="b_mgmt,b_area"></div>
+      <div class="gc"><input type="text" inputmode="numeric" id="c_mgmtpy" data-py="c_mgmt,c_area"></div></div>
     <div class="g2"><span class="gl">월 수도·전기</span>
       <div class="gc"><input type="text" inputmode="numeric" id="b_util" data-money value="1900000"><span class="hint"></span></div>
       <div class="gc"><input type="text" inputmode="numeric" id="c_util" data-money value="1800000"><span class="hint"></span></div></div>
@@ -333,6 +363,7 @@ table.dt{width:100%;border-collapse:collapse;font-size:7.8pt;font-variant-numeri
     <div class="g2"><span class="gl">TI 인테리어 지원금</span>
       <div class="gc"><input type="text" inputmode="numeric" id="b_ti" data-money value="0"><span class="hint"></span></div>
       <div class="gc"><input type="text" inputmode="numeric" id="c_ti" data-money value="30000000"><span class="hint"></span></div></div>
+    <button type="button" class="copybtn" data-copy="cand">후보 A의 임대 조건을 B로 복사</button>
   </fieldset>
 
   <fieldset id="fs_cost">
@@ -356,6 +387,7 @@ table.dt{width:100%;border-collapse:collapse;font-size:7.8pt;font-variant-numeri
     <div class="g2"><span class="gl">기타</span>
       <div class="gc"><input type="text" inputmode="numeric" id="xa_etc" data-money value="3000000"><span class="hint"></span></div>
       <div class="gc"><input type="text" inputmode="numeric" id="xb_etc" data-money value="3000000"><span class="hint"></span></div></div>
+    <button type="button" class="copybtn" data-copy="cost">후보 A의 이전 비용을 B로 복사</button>
   </fieldset>
 
   <fieldset>
@@ -365,6 +397,17 @@ table.dt{width:100%;border-collapse:collapse;font-size:7.8pt;font-variant-numeri
     </div>
     <div class="row"><label for="o_rate">자금 조달 금리 (%) · 참고용</label><input type="number" id="o_rate" min="0" max="20" step="0.1" value="3.5"></div>
     <p class="note"><b>보증금은 비용에 포함되지 않습니다.</b> 퇴거 시 반환되는 자산이므로 「보증금 정산」에서 필요 자금만 별도로 봅니다.</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>입력값 저장 · 불러오기</legend>
+    <div class="ioline">
+      <button type="button" id="btn_save">파일로 내보내기</button>
+      <button type="button" id="btn_load">파일 불러오기</button>
+    </div>
+    <input type="file" id="file_in" accept=".json,application/json" style="display:none">
+    <div class="iostat" id="iostat"></div>
+    <p class="note">후보지별로 파일을 남겨두면 조건이 바뀔 때 다시 불러와 수정할 수 있습니다. 이 브라우저에는 마지막 입력이 자동 저장되어, 창을 닫아도 다시 열면 복원됩니다.</p>
   </fieldset>
 
   <div class="pagewarn" id="pagewarn"></div>
@@ -497,15 +540,82 @@ function axisKR(n){
   return s+Math.round(a).toLocaleString('ko-KR');
 }
 
+/* ---------- 금액 파서 : "1.5억", "850만", "1억2000만" 지원 ---------- */
+function parseMoney(raw){
+  const s=String(raw).replace(/[\s,]/g,'')
+    .replace(/천만/g,'000만').replace(/백만/g,'00만').replace(/십만/g,'0만');
+  if(!s) return 0;
+  if(/^[0-9.]+$/.test(s)) return parseFloat(s)||0;
+  let total=0, matched=false;
+  const re=/([0-9]*\.?[0-9]+)\s*(억|만|천)?/g; let m;
+  while((m=re.exec(s))){
+    const v=parseFloat(m[1]); if(isNaN(v)) continue;
+    const u=m[2];
+    total += u==='억'?v*1e8 : u==='만'?v*1e4 : u==='천'?v*1e3 : v;
+    matched=true;
+  }
+  return matched?total:0;
+}
+
 /* ---------- 입력 ---------- */
+let syncing=false;
 $$('input[data-money]').forEach(el=>{
   const hint=el.parentElement.querySelector('.hint');
   const paint=()=>{if(hint)hint.textContent=shortKR(num('#'+el.id));};
+  el._paint=paint;
   el.addEventListener('focus',()=>{el.value=el.value.replace(/[^0-9]/g,'');});
-  el.addEventListener('blur',()=>{el.value=comma(num('#'+el.id));paint();});
-  el.addEventListener('input',()=>{paint();render();});
+  el.addEventListener('blur',()=>{
+    const v=parseMoney(el.value);
+    el.value=comma(v); paint(); syncPy(); render(); autoSave();
+  });
+  el.addEventListener('input',()=>{paint();syncPy();render();});
   el.value=comma(num('#'+el.id));paint();
 });
+
+/* ---------- 평당가 ↔ 총액 양방향 ---------- */
+const PY=$$('input[data-py]').map(el=>{
+  const [tot,area]=el.dataset.py.split(',');
+  return {el,tot,area};
+});
+function syncPy(){                       // 총액 → 평당가
+  if(syncing) return; syncing=true;
+  PY.forEach(({el,tot,area})=>{
+    if(document.activeElement===el) return;
+    const a=num('#'+area);
+    el.value = a ? comma(num('#'+tot)/a) : '';
+  });
+  syncing=false;
+}
+PY.forEach(({el,tot,area})=>{
+  el.addEventListener('input',()=>{      // 평당가 → 총액
+    if(syncing) return; syncing=true;
+    const a=num('#'+area), t=$('#'+tot);
+    if(a){ t.value=comma(parseMoney(el.value)*a); if(t._paint) t._paint(); }
+    syncing=false;
+    render();
+  });
+  el.addEventListener('blur',()=>{ el.value=comma(parseMoney(el.value)); syncPy(); autoSave(); });
+});
+
+/* ---------- 후보 A → B 복사 ---------- */
+const COPY={
+  cand:[['b_area','c_area'],['b_narea','c_narea'],['b_dep','c_dep'],['b_rent','c_rent'],
+        ['b_mgmt','c_mgmt'],['b_util','c_util'],['b_util_inc','c_util_inc'],
+        ['b_rf','c_rf'],['b_fo','c_fo'],['b_mf','c_mf'],['b_ti','c_ti']],
+  cost:[['xa_move','xb_move'],['xa_elec','xb_elec'],['xa_net','xb_net'],
+        ['xa_int','xb_int'],['xa_fee','xb_fee'],['xa_etc','xb_etc']]
+};
+$$('[data-copy]').forEach(btn=>btn.addEventListener('click',()=>{
+  COPY[btn.dataset.copy].forEach(([from,to])=>{
+    const f=$('#'+from), t=$('#'+to);
+    if(f.type==='checkbox') t.checked=f.checked; else t.value=f.value;
+    if(t._paint) t._paint();
+  });
+  const old=btn.textContent;
+  btn.textContent='복사했습니다';
+  setTimeout(()=>btn.textContent=old,1200);
+  syncPy(); syncUI(); render(); autoSave();
+}));
 function syncUI(){
   [['a_util','a_util_inc'],['b_util','b_util_inc'],['c_util','c_util_inc']].forEach(([f,c])=>{$('#'+f).disabled=$('#'+c).checked;});
   const on=$('#use_b').checked;
@@ -523,11 +633,11 @@ function syncPages(){
   $('#'+on[on.length-1]).classList.add('last');
   if(on.includes('sheet1')) setTimeout(refreshMapSize,60);
 }
-$('#o_term').addEventListener('input',()=>{$('#o_term_o').textContent=$('#o_term').value+'개월';render();});
+$('#o_term').addEventListener('input',()=>{$('#o_term_o').textContent=$('#o_term').value+'개월';render();autoSave();});
 ['#a_area','#a_narea','#b_area','#b_narea','#c_area','#c_narea','#b_rf','#c_rf','#b_fo','#c_fo','#b_mf','#c_mf',
  '#o_rate','#use_b','#f_now','#f_a','#f_b','#f_by','#f_dt','#a_util_inc','#b_util_inc','#c_util_inc',
  '#mv_c','#mv_a','#mv_b','#pk_c','#pk_a','#pk_b','#pp_c','#pp_a','#pp_b','#m_addr_c','#m_addr_a','#m_addr_b']
- .forEach(s=>$(s).addEventListener('input',()=>{syncUI();render();}));
+ .forEach(s=>$(s).addEventListener('input',()=>{syncUI();syncPy();render();autoSave();}));
 ['#lat_c','#lng_c','#lat_a','#lng_a','#lat_b','#lng_b','#m_zoom']
  .forEach(s=>$(s).addEventListener('input',()=>{syncUI();render();drawMap();}));
 ['#pg1','#pg2','#pg3'].forEach(s=>$(s).addEventListener('change',()=>{syncPages();fit();}));
@@ -1022,6 +1132,86 @@ function render(){
     <b>미반영 항목</b> · 화폐의 시간가치(NPV), 임대료 인상률, 중도 해지 위약금, 업무 중단 손실, 좌석 수용력 변화.`;
 }
 
+/* ---------- 입력값 저장 / 불러오기 ---------- */
+const SCHEMA=1;
+const SKIP=new Set(['k_key','file_in']);          // 앱키·파일선택은 저장 대상 아님
+function ioFields(){
+  return $$('#panel input').filter(el=>el.id && !SKIP.has(el.id) && !el.dataset.py);
+}
+function collect(){
+  const data={};
+  ioFields().forEach(el=>{ data[el.id]= el.type==='checkbox' ? el.checked : el.value; });
+  return {app:'office-relocation-review',schema:SCHEMA,savedAt:new Date().toISOString(),data};
+}
+function apply(data){
+  let n=0;
+  ioFields().forEach(el=>{
+    if(!(el.id in data)) return;
+    const v=data[el.id];
+    if(el.type==='checkbox') el.checked=!!v; else el.value=v;
+    if(el._paint) el._paint();
+    n++;
+  });
+  $('#o_term_o').textContent=$('#o_term').value+'개월';
+  syncPy(); syncUI(); syncPages(); render(); drawMap(); fit();
+  return n;
+}
+function ioMsg(t,cls){ const e=$('#iostat'); e.className='iostat'+(cls?' '+cls:''); e.textContent=t; }
+
+const AUTOKEY='office-relocation-review:last';
+let saveTimer=null;
+function autoSave(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{
+    try{ localStorage.setItem(AUTOKEY,JSON.stringify(collect())); }catch(e){}
+  },600);
+}
+function autoLoad(){
+  try{
+    const raw=localStorage.getItem(AUTOKEY); if(!raw) return false;
+    const j=JSON.parse(raw);
+    if(j.app!=='office-relocation-review'||!j.data) return false;
+    apply(j.data);
+    const t=new Date(j.savedAt);
+    ioMsg(`이 브라우저에 자동 저장된 입력을 복원했습니다 (${t.toLocaleString('ko-KR')}).`);
+    return true;
+  }catch(e){ return false; }
+}
+
+$('#btn_save').addEventListener('click',()=>{
+  const payload=collect();
+  const name=($('#f_now').value||'사무실이전').replace(/[\\/:*?"<>|]/g,'').trim().slice(0,30);
+  const d=new Date(), ymd=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`이전검토_${name}_${ymd}.json`;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  ioMsg(`${a.download} 로 저장했습니다.`,'ok');
+});
+$('#btn_load').addEventListener('click',()=>$('#file_in').click());
+$('#file_in').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const j=JSON.parse(r.result);
+      if(j.app!=='office-relocation-review'||!j.data) throw new Error('형식이 다릅니다');
+      if(j.schema>SCHEMA) ioMsg('이 파일은 더 새로운 버전에서 저장되었습니다. 일부 항목이 반영되지 않을 수 있습니다.','ng');
+      const n=apply(j.data);
+      const t=j.savedAt?new Date(j.savedAt).toLocaleDateString('ko-KR'):'';
+      if(j.schema<=SCHEMA) ioMsg(`${f.name} 을 불러왔습니다. ${n}개 항목 복원${t?` · 저장일 ${t}`:''}`,'ok');
+      autoSave();
+    }catch(err){
+      ioMsg('불러오지 못했습니다. 이 도구에서 내보낸 JSON 파일인지 확인하세요.','ng');
+    }
+    e.target.value='';
+  };
+  r.readAsText(f);
+});
+$('#btn_reset').addEventListener('click',()=>{ try{localStorage.removeItem(AUTOKEY);}catch(e){} });
+
 function fit(){
   const stage=$('#stage'),scaler=$('#scaler'),s1=$('.sheet');
   scaler.style.transform='none';
@@ -1037,7 +1227,8 @@ function fit(){
   }else warn.classList.remove('on');
 }
 window.addEventListener('resize',fit);
-render(); syncPages(); paintGeo();
+render(); syncPages(); paintGeo(); syncPy();
+if(!autoLoad()) ioMsg('');
 if(KAKAO_KEY) loadKakao(KAKAO_KEY,true);
 else { $('#provider').innerHTML='현재 지도: OpenStreetMap <span style="opacity:.7">— 국내 주소 정확도가 낮습니다. 아래에서 카카오 앱키를 적용하세요.</span>'; drawMap(); }
 fit();
